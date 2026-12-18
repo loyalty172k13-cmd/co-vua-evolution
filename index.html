@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cờ Vua Tiến Hóa &amp; Elo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --board-light-start: #fffbeb;
+      --board-light-end: #fde68a;
+      --board-dark-start: #3b82f6;
+      --board-dark-end: #2563eb;
+      --white-piece-fill: #ffffff;
+      --white-piece-stroke: #0f172a;
+      --black-piece-fill: #1e293b;
+      --black-piece-stroke: #e2e8f0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
+    }
+
+    .board-grid {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 3px solid rgba(251, 191, 36, 0.4);
+      position: relative;
+      contain: layout style paint;
+      transform: translateZ(0);
+    }
+
+    .hub-card-btn {
+      border-radius: 18px;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .hub-card-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .hub-card-btn.is-active {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(30, 41, 59, 0.96);
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.16);
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+
+    .square.light {
+      background: linear-gradient(135deg, var(--board-light-start), var(--board-light-end));
+    }
+
+    .square.dark {
+      background: linear-gradient(135deg, var(--board-dark-start), var(--board-dark-end));
+    }
+
+    .square:hover {
+      filter: brightness(1.06);
+    }
+
+    .square.selected {
+      box-shadow: inset 0 0 0 3px #f59e0b, inset 0 0 18px rgba(245, 158, 11, 0.55);
+      z-index: 2;
+    }
+
+    .square.multi-selected {
+      box-shadow: inset 0 0 0 3px #38bdf8, inset 0 0 16px rgba(56, 189, 248, 0.5);
+      z-index: 2;
+    }
+
+    .square.last-move {
+      box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.75);
+    }
+
+    .square.in-check {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, rgba(185, 28, 28, 0.85) 75%) !important;
+    }
+
+    .square.hint-move {
+      box-shadow: inset 0 0 0 3px #10b981;
+    }
+
+    .legal-dot {
+      width: 30%;
+      height: 30%;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.38);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .legal-capture-ring {
+      position: absolute;
+      inset: 8%;
+      border-radius: 9999px;
+      border: 3px solid rgba(239, 68, 68, 0.82);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .piece-wrap {
+      width: 82%;
+      height: 82%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.14s ease;
+      will-change: transform;
+    }
+
+    .piece-wrap svg {
+      width: 100%;
+      height: 100%;
+      shape-rendering: geometricPrecision;
+    }
+
+    .evo-lvl-1 {
+      box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.72), inset 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .evo-lvl-2 {
+      box-shadow: inset 0 0 0 2px rgba(192, 132, 252, 0.82), inset 0 0 16px rgba(168, 85, 247, 0.4);
+    }
+
+    .evo-lvl-3 {
+      box-shadow: inset 0 0 0 2.5px rgba(251, 191, 36, 0.9), inset 0 0 18px rgba(245, 158, 11, 0.45);
+    }
+
+    .evo-lvl-4 {
+      box-shadow: inset 0 0 0 2.5px rgba(244, 63, 94, 0.95), inset 0 0 20px rgba(251, 191, 36, 0.5);
+    }
+
+    .evo-lvl-4 .piece-wrap {
+      animation: extraFinalPulse 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes extraFinalPulse {
+      0% { transform: scale(1) translateZ(0); }
+      100% { transform: scale(1.07) translateZ(0); }
+    }
+
+    @keyframes evoPop {
+      0% { transform: scale(0.55) rotate(-12deg) translateZ(0); opacity: 0.45; }
+      65% { transform: scale(1.2) rotate(5deg) translateZ(0); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg) translateZ(0); opacity: 1; }
+    }
+
+    .just-evolved .piece-wrap {
+      animation: evoPop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .evo-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      z-index: 4;
+      font-size: 9px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      font-weight: 900;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .evo-badge-1 { background: #0284c7; color: #f0f9ff; }
+    .evo-badge-2 { background: #7e22ce; color: #faf5ff; }
+    .evo-badge-3 { background: #eab308; color: #0f172a; }
+    .evo-badge-4 {
+      background: linear-gradient(90deg, #e11d48, #f59e0b);
+      color: #ffffff;
+    }
+
+    .shield-pip {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      z-index: 4;
+      font-size: 9px;
+      line-height: 1;
+      padding: 2px 3px;
+      border-radius: 5px;
+      background: rgba(14, 165, 233, 0.92);
+      color: #ffffff;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .river-band {
+      position: relative;
+    }
+
+    .river-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.78);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      z-index: 4;
+      background: rgba(14, 116, 144, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4">
+  <div id="evoToast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-extrabold shadow-2xl"></div>
+
+  <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 mb-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black flex items-center justify-center shadow-lg">
+        ♔
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-black tracking-tight text-white">Cờ Vua Tiến Hóa &amp; Elo</h1>
+        <p id="turnStatusText" class="text-[11px] text-amber-300 font-semibold">Lượt của quân Trắng</p>
+      </div>
+    </div>
+
+    <div id="mainHubButtons" class="flex flex-wrap items-center gap-2">
+      <button type="button" data-hub-menu="match" class="hub-card-btn glass-panel px-3.5 py-2 text-xs font-extrabold text-amber-200 flex items-center gap-2">
+        <span>♟</span>
+        <span>Ván Đấu &amp; Máy</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">▾</span>
+      </button>
+
+      <button type="button" data-hub-menu="boardTools" class="hub-card-btn glass-panel px-3.5 py-2 text-xs font-extrabold text-sky-200 flex items-center gap-2">
+        <span>🧩</span>
+        <span>Thao Tác Bàn Cờ</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300">▾</span>
+      </button>
+
+      <button id="btnOpenSettings" type="button" class="hub-card-btn glass-panel px-3.5 py-2 text-xs font-extrabold text-cyan-200 flex items-center gap-2">
+        <span>🎨</span>
+        <span>Cài Đặt</span>
+      </button>
+
+      <button id="btnOpenAdmin" type="button" class="hub-card-btn px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 active:scale-95 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+        <span>⚙</span>
+        <span>Quản Trị (Admin)</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="subMenuDrawer" class="hidden w-full max-w-6xl mx-auto mb-3 glass-panel p-3 sm:p-3.5">
+    <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-800/90">
+      <div class="flex items-center gap-2">
+        <span id="subMenuTitle" class="text-xs sm:text-sm font-black text-amber-300">Danh mục</span>
+        <span id="subMenuSubtitle" class="text-[11px] text-slate-400 hidden sm:inline"></span>
+      </div>
+      <button id="btnCloseSubMenu" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+        Thu gọn ✕
+      </button>
+    </div>
+
+    <div id="subMenu-match" class="sub-menu-pane hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-400">Chế độ chơi</span>
+        <select id="gameModeSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 rounded-xl px-3 py-2 outline-none">
+          <option value="pve">Chơi với Máy (1 Người)</option>
+          <option value="pvp">2 Người Chơi</option>
+        </select>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+        <span class="text-[11px] font-bold text-slate-400">Kích thước &amp; Bản đồ</span>
+        <select id="boardSizeSelect" class="bg-slate-800 border border-slate-700 text-xs font-bold text-amber-200 rounded-xl px-3 py-2 outline-none">
+          <option value="2">2x2</option>
+          <option value="4">4x4</option>
+          <option value="8" selected>8x8</option>
+          <option value="16">16x16</option>
+          <option value="32">32x32</option>
+          <option value="64">64x64</option>
+          <option value="xiangqi">🥚 Bản Đồ Cờ Tướng</option>
+        </select>
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-300">Trình độ Máy (Elo)</span>
+          <div class="flex items-center gap-1.5">
+            <span id="eloValueLabel" class="font-black text-amber-300">1200</span>
+            <span id="eloRankBadge" class="px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 text-[10px] font-bold">Kỳ thủ</span>
+          </div>
+        </div>
+        <input id="eloSlider" type="range" min="50" max="3000" step="50" value="1200" class="w-full accent-amber-400 cursor-pointer" />
+      </div>
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 flex items-center justify-center">
+        <button id="btnNewGame" type="button" class="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 active:scale-95 text-slate-950 text-xs sm:text-sm font-black shadow-lg shadow-amber-500/20 transition">
+          Bắt đầu ván mới
+        </button>
+      </div>
+    </div>
+
+    <div id="subMenu-boardTools" class="sub-menu-pane hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+      <button id="btnUndo" type="button" class="py-3 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 active:scale-95 text-slate-100 font-extrabold flex items-center justify-center gap-2 transition">
+        <span>↶</span>
+        <span>Đi lại nước cờ</span>
+      </button>
+
+      <button id="btnMultiSelect" type="button" class="py-3 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-sky-400/35 active:scale-95 text-sky-300 font-extrabold flex items-center justify-center gap-2 transition">
+        <span>☑</span>
+        <span>Chọn nhiều quân: Tắt</span>
+      </button>
+
+      <button id="btnFlipBoard" type="button" class="py-3 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 active:scale-95 text-slate-100 font-extrabold flex items-center justify-center gap-2 transition">
+        <span>⇅</span>
+        <span>Đảo góc nhìn bàn cờ</span>
+      </button>
+    </div>
+  </div>
+
+  <main class="w-full max-w-6xl mx-auto flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 sm:gap-4 my-1">
+    <aside class="w-full lg:w-60 glass-panel p-3.5 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-300 inline-block"></span>
+          <span class="font-extrabold text-slate-100">Quân Đen</span>
+        </div>
+        <span id="blackAdvantage" class="text-[11px] font-bold text-amber-300"></span>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-900/75 border border-slate-800 rounded-xl px-2.5 py-1.5">
+        <span id="sideBlackCount" class="font-bold text-slate-300">Đã ăn: 0</span>
+        <span id="sideBlackStars" class="font-black text-amber-300">★ Sao: 0/5</span>
+      </div>
+
+      <button id="btnSpendStarBlack" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 hover:from-rose-400 hover:to-amber-300 active:scale-95 text-slate-950 font-black text-xs shadow-lg transition">
+        ✦ Dùng 5★ → Tối Thượng Đột Phá (Đen)
+      </button>
+
+      <div id="sideBlackCaptured" class="min-h-[34px] flex flex-wrap items-center gap-1.5 bg-slate-950/60 border border-slate-800/90 rounded-xl p-2"></div>
+    </aside>
+
+    <div class="w-full max-w-[min(86vw,540px)] sm:max-w-[520px] flex flex-col items-center gap-3">
+      <div id="board" class="board-grid" role="grid" aria-label="Bàn cờ vua"></div>
+
+      <div id="pieceInspector" class="w-full glass-panel p-3 sm:p-3.5 text-xs space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="inspectorName" class="font-black text-white">Chưa chọn quân nào</span>
+            <span id="inspectorBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold"></span>
+          </div>
+          <div id="inspectorStats" class="flex flex-wrap items-center gap-2.5 text-[11px] font-bold text-slate-300"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p id="inspectorDesc" class="text-[11px] text-slate-300 leading-relaxed">
+            Bấm vào một quân cờ trên bàn cờ để xem bậc tiến hóa, kỹ năng bị động/chủ động và thông tin chiến thuật.
+          </p>
+          <button id="btnUseSkill" type="button" class="hidden shrink-0 py-2 px-3.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 active:scale-95 text-white font-black text-xs shadow-lg transition">
+            ⚡ Kích hoạt kỹ năng
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="w-full lg:w-60 glass-panel p-3.5 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-400 inline-block"></span>
+          <span class="font-extrabold text-slate-100">Quân Trắng</span>
+        </div>
+        <span id="whiteAdvantage" class="text-[11px] font-bold text-amber-300"></span>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-900/75 border border-slate-800 rounded-xl px-2.5 py-1.5">
+        <span id="sideWhiteCount" class="font-bold text-slate-300">Đã ăn: 0</span>
+        <span id="sideWhiteStars" class="font-black text-amber-300">★ Sao: 0/5</span>
+      </div>
+
+      <button id="btnSpendStarWhite" type="button" class="hidden w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-400 hover:from-rose-400 hover:to-amber-300 active:scale-95 text-slate-950 font-black text-xs shadow-lg transition">
+        ✦ Dùng 5★ → Tối Thượng Đột Phá (Trắng)
+      </button>
+
+      <div id="sideWhiteCaptured" class="min-h-[34px] flex flex-wrap items-center gap-1.5 bg-slate-950/60 border border-slate-800/90 rounded-xl p-2"></div>
+    </aside>
+  </main>
+
+  <button id="btnOpenAdminFab" type="button" class="fixed bottom-4 right-4 z-30 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 active:scale-95 text-slate-950 text-xs font-black shadow-2xl">
+    ⚙ Quản Trị
+  </button>
+
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto bg-slate-900 border border-amber-400/40 rounded-2xl p-4 shadow-2xl space-y-3.5 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="text-sm font-black text-amber-300">Bảng Điều Khiển Quản Trị</h3>
+          <p class="text-[11px] text-slate-400">Quản lý lượt đi, chỉnh sửa bàn cờ, nâng cấp tiến hóa &amp; sao tích lũy</p>
+        </div>
+        <button id="btnCloseAdmin" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="adminToggleTurn" type="button" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold">Đổi lượt đi</button>
+        <button id="adminRandomMove" type="button" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 font-bold">Đi ngẫu nhiên</button>
+        <button id="adminToggleHint" type="button" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-200 font-bold">Gợi ý nước tốt: Tắt</button>
+        <button id="adminClearBoard" type="button" class="py-2 px-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 font-bold">Xóa bàn cờ</button>
+      </div>
+
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-200">Chỉnh sửa bàn cờ</span>
+          <span id="editorStatusText" class="text-[11px] text-amber-300 font-bold">Đang tắt</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="editorModeAdd" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 font-bold">+ Thêm quân</button>
+          <button id="editorModeRemove" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/30 border border-rose-400/50 text-rose-200 font-bold">− Xóa quân</button>
+          <button id="editorModeOff" type="button" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200 font-bold">Tắt sửa</button>
+          <select id="editorColorSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-bold">
+            <option value="w">Trắng</option>
+            <option value="b">Đen</option>
+          </select>
+          <select id="editorLevelSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-200 font-bold">
+            <option value="0">Bậc 0 (Khởi đầu)</option>
+            <option value="1">Bậc 1 (Nâng cấp)</option>
+            <option value="2">Bậc 2 (Siêu cấp)</option>
+            <option value="3">Bậc 3 (Tối thượng)</option>
+            <option value="4">Bậc 4 (Tối thượng đột phá)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5">
+          <button type="button" data-editor-piece="K" class="editor-piece-btn py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black">Vua</button>
+          <button type="button" data-editor-piece="Q" class="editor-piece-btn py-1.5 rounded-lg bg-amber-400/25 border border-amber-300 text-amber-200 font-black">Hậu</button>
+          <button type="button" data-editor-piece="R" class="editor-piece-btn py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black">Xe</button>
+          <button type="button" data-editor-piece="B" class="editor-piece-btn py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black">Tượng</button>
+          <button type="button" data-editor-piece="N" class="editor-piece-btn py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black">Mã</button>
+          <button type="button" data-editor-piece="P" class="editor-piece-btn py-1.5 rounded-lg bg-slate-700 text-slate-200 font-black">Tốt</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-xl p-3 space-y-2">
+        <span class="font-bold text-slate-200 block">Tiến hóa &amp; Sao tích lũy</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="adminEvoPlusOne" type="button" class="py-2 px-2 rounded-xl bg-sky-600/30 hover:bg-sky-600/45 border border-sky-400/40 text-sky-200 font-bold">+1 Bậc</button>
+          <button id="adminEvoMulti" type="button" class="py-2 px-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/45 border border-purple-400/40 text-purple-200 font-bold">Nâng nhóm chọn</button>
+          <button id="adminEvoResetPiece" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold">Về mặc định</button>
+          <button id="adminClearMultiSelect" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold">Bỏ chọn nhóm</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="adminWhiteExtraFinal" type="button" class="py-2 px-2 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold">Trắng → Đột phá</button>
+          <button id="adminBlackExtraFinal" type="button" class="py-2 px-2 rounded-xl bg-rose-500/25 border border-rose-400/50 text-rose-200 font-bold">Đen → Đột phá</button>
+          <button id="adminAdd5StarWhite" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 font-bold">+5 ★ Trắng</button>
+          <button id="adminAdd5StarBlack" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 font-bold">+5 ★ Đen</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="adminForceWhiteWin" type="button" class="py-2 px-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/40 text-emerald-200 font-bold">Trắng Thắng</button>
+        <button id="adminForceBlackWin" type="button" class="py-2 px-2 rounded-xl bg-rose-600/30 hover:bg-rose-600/45 border border-rose-400/40 text-rose-200 font-bold">Đen Thắng</button>
+        <button id="adminForceDraw" type="button" class="py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold">Hòa Cờ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="promotionModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl text-center space-y-3">
+      <h3 class="text-sm font-black text-amber-300">Thăng Cấp Quân Tốt</h3>
+      <p class="text-xs text-slate-300">Chọn quân cờ muốn thăng cấp:</p>
+      <div id="promotionChoices" class="grid grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-amber-400/40 rounded-2xl p-5 shadow-2xl text-center space-y-3">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/50 text-amber-300 text-2xl flex items-center justify-center font-black">
+        🏆
+      </div>
+      <h3 id="gameOverTitle" class="text-lg font-black text-white">Kết Thúc Ván Đấu</h3>
+      <p id="gameOverReason" class="text-xs text-slate-300">Ván đấu đã kết thúc.</p>
+      <button id="btnPlayAgainModal" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 active:scale-95 text-slate-950 font-black text-sm shadow-lg transition">
+        Chơi ván mới
+      </button>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl p-4 shadow-2xl space-y-3.5 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-cyan-300">Cài Đặt Quân Cờ &amp; Giao Diện</h3>
+          <p class="text-[11px] text-slate-400">Đổi phong cách quân cờ, màu bàn cờ và tùy chỉnh riêng</p>
+        </div>
+        <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+
+      <section class="bg-slate-800/60 border border-cyan-500/40 rounded-xl p-3 space-y-2.5">
+        <h4 class="font-bold text-cyan-300">1. Đổi phong cách các loại quân cờ</h4>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-piece-style="royal" class="piece-style-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-cyan-400/50 text-white font-bold flex flex-col items-center gap-1 transition">
+            <span class="text-base">♛</span>
+            <span class="text-[11px]">Hoàng Gia</span>
+          </button>
+          <button type="button" data-piece-style="neo" class="piece-style-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold flex flex-col items-center gap-1 transition">
+            <span class="text-base">⚔️</span>
+            <span class="text-[11px]">Hiện Đại</span>
+          </button>
+          <button type="button" data-piece-style="mythic" class="piece-style-btn py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold flex flex-col items-center gap-1 transition">
+            <span class="text-base">✦</span>
+            <span class="text-[11px]">Thần Thoại</span>
+          </button>
+        </div>
+        <div id="settingPiecePreview" class="grid grid-cols-6 gap-1 pt-1 bg-slate-950/70 p-2 rounded-xl border border-slate-800"></div>
+      </section>
+
+      <section class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-bold text-slate-200">2. Màu bàn cờ &amp; màu quân</h4>
+          <button id="settingResetColors" type="button" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-[10px]">Mặc định</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-slate-300">Ô sáng</span>
+            <input id="settingBoardLight" type="color" value="#fde68a" class="w-7 h-5 bg-transparent border-0 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-slate-300">Ô tối</span>
+            <input id="settingBoardDark" type="color" value="#2563eb" class="w-7 h-5 bg-transparent border-0 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-slate-300">Quân Trắng</span>
+            <input id="settingWhitePiece" type="color" value="#ffffff" class="w-7 h-5 bg-transparent border-0 cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] text-slate-300">Quân Đen</span>
+            <input id="settingBlackPiece" type="color" value="#1e293b" class="w-7 h-5 bg-transparent border-0 cursor-pointer" />
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button type="button" data-theme-preset="classic" class="theme-preset-btn py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-200 font-bold text-[10px]">Vàng - Xanh</button>
+          <button type="button" data-theme-preset="jade" class="theme-preset-btn py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-emerald-200 font-bold text-[10px]">Ngọc Bích</button>
+          <button type="button" data-theme-preset="crimson" class="theme-preset-btn py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-rose-200 font-bold text-[10px]">Hồng Ngọc</button>
+        </div>
+      </section>
+
+      <section class="bg-slate-800/60 border border-amber-400/40 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-bold text-amber-300">3. Tùy Chỉnh Quân &amp; Bàn Cờ Riêng</h4>
+          <button id="btnResetCustomBoardPiece" type="button" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-[10px]">Khôi phục gốc</button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+          <span class="text-[11px] font-bold text-slate-300 block">Ký hiệu riêng cho từng loại quân</span>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="customPieceTypeSelect" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100 font-bold">
+              <option value="K">Vua</option>
+              <option value="Q">Hậu</option>
+              <option value="R">Xe</option>
+              <option value="B">Tượng</option>
+              <option value="N">Mã</option>
+              <option value="P">Tốt</option>
+            </select>
+            <input id="customPieceGlyphInput" type="text" maxlength="4" placeholder="VD: ★, 龍, ⚔" class="col-span-2 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-amber-200 font-bold outline-none" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input id="customPieceUseGlyph" type="checkbox" class="accent-amber-400 rounded" />
+              <span>Hiển thị ký hiệu riêng thay hình vẽ</span>
+            </label>
+            <button id="btnApplyCustomPiece" type="button" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px]">Lưu quân</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+          <span class="text-[11px] font-bold text-slate-300 block">Tùy chỉnh bàn cờ</span>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex flex-col gap-1">
+              <span class="text-[10px] text-slate-400">Kích thước (2–64)</span>
+              <input id="customBoardSizeInput" type="number" min="2" max="64" value="8" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-bold" />
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="text-[10px] text-slate-400">Bo góc ô (0–18px)</span>
+              <input id="customSquareRadiusInput" type="range" min="0" max="18" value="6" class="accent-amber-400 cursor-pointer" />
+            </label>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input id="customRiverToggle" type="checkbox" class="accent-amber-400 rounded" />
+              <span>Bật dải sông Hán Giới</span>
+            </label>
+            <button id="btnApplyCustomBoard" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-[11px]">Áp dụng bàn cờ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PIECE_VN_NAMES = {
+      K: 'Vua',
+      Q: 'Hậu',
+      R: 'Xe',
+      B: 'Tượng',
+      N: 'Mã',
+      P: 'Tốt'
+    };
+
+    const EVO_LEVEL_NAMES = ['Khởi đầu', 'Nâng cấp', 'Siêu cấp', 'Tối thượng', 'Tối thượng đột phá'];
+
+    const PIECE_VALUES = {
+      P: 100,
+      N: 320,
+      B: 330,
+      R: 500,
+      Q: 900,
+      K: 20000
+    };
+
+    const THEME_PRESETS = {
+      classic: {
+        boardLightEnd: '#fde68a',
+        boardDarkEnd: '#2563eb',
+        whitePieceFill: '#ffffff',
+        blackPieceFill: '#1e293b'
+      },
+      jade: {
+        boardLightEnd: '#d1fae5',
+        boardDarkEnd: '#047857',
+        whitePieceFill: '#f8fafc',
+        blackPieceFill: '#0f172a'
+      },
+      crimson: {
+        boardLightEnd: '#fecdd3',
+        boardDarkEnd: '#9f1239',
+        whitePieceFill: '#fffbeb',
+        blackPieceFill: '#18181b'
+      }
+    };
+
+    const PIECE_STYLE_SETS = {
+      royal: {
+        wK: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11V5.5M19.8 8h5.4" stroke-width="1.8"/><path d="M22.5 24.5s4.8-7.2 3.2-10.5c-.6-1.2-1.8-2.2-3.2-2.2s-2.6 1-3.2 2.2c-1.6 3.3 3.2 10.5 3.2 10.5" fill="var(--white-piece-fill)"/><path d="M11 37c5.8 3.6 17.2 3.6 23 0v-7.2c5.5-2 8.2-6.6 5.4-11.2-3.2-5.2-11.8-3-14.4 3.5V27v-3.8c-2.6-6.5-11.2-8.7-14.4-3.5-2.8 4.6-.1 9.2 5.4 11.2V37z" fill="var(--white-piece-fill)"/><path d="M11 29.8c5.8-2.8 17.2-2.8 23 0M11 33.4c5.8-2.8 17.2-2.8 23 0"/></g></svg>`,
+        wQ: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" fill-rule="evenodd" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="11.5" r="2.1"/><circle cx="15" cy="8.5" r="2.1"/><circle cx="22.5" cy="7.2" r="2.3"/><circle cx="30" cy="8.5" r="2.1"/><circle cx="38" cy="11.5" r="2.1"/><path d="M8.5 26.5l-2-13.5 7 11.5-2.5-15 6.5 14.5 5-16 5 16 6.5-14.5-2.5 15 7-11.5-2 13.5c-9-1.6-19-1.6-28 0z"/><path d="M9 26.5c0 2.2 1.8 2.4 2.6 4.4.8 1.8.4 2.4-.2 3.8-1.2 1.2-1 2.6-.5 3.2 7.6 1.5 15.6 1.5 23.2 0 .5-.6.7-2-.5-3.2-.6-1.4-1-2-.2-3.8.8-2 2.6-2.2 2.6-4.4-9-1.6-18-1.6-27 0z"/><path d="M11.5 30.2c4.5-1.2 17.5-1.2 22 0M12 33.8c4.5-1.2 16.5-1.2 21 0" fill="none"/></g></svg>`,
+        wR: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" fill-rule="evenodd" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 39.5h28v-3.2h-28v3.2zM11.5 36.3v-4.2h22v4.2h-22zM10.5 14V8.5h4.2v2.4h5.3V8.5h5v2.4h5.3V8.5h4.2V14"/><path d="M34.5 14l-3 3.2h-18l-3-3.2"/><path d="M31.5 17.2v12.6h-18V17.2"/><path d="M31.5 29.8l1.8 2.5h-21.6l1.8-2.5"/><path d="M10.5 14h24" fill="none"/></g></svg>`,
+        wB: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="var(--white-piece-fill)"><path d="M8.5 36.5c3.8-1 10.2.4 14-2 3.8 2.4 10.2 1 14 2 0 0 1.8.6 3.2 2.2-.8 1-1.8 1-3.2.5-3.8-1-10.2.5-14-1-3.8 1.5-10.2 0-14 1-1.4.5-2.4.5-3.2-.5 1.4-1.6 3.2-2.2 3.2-2.2z"/><path d="M14.8 32c2.8 2.8 12.6 2.8 15.4 0 .6-1.6 0-2.2 0-2.2 0-2.6-2.7-4.2-2.7-4.2 5.8-1.6 6.2-12-5.2-16-11.2 4-10.8 14.4-5.2 16 0 0-2.7 1.6-2.7 4.2 0 0-.6.6 0 2.2z"/><circle cx="22.5" cy="7.5" r="2.6"/></g><path d="M17.5 25.5h10M15 29.5h15M22.5 15v5.5M19.8 17.8h5.4"/></g></svg>`,
+        wN: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 9.5c11.2 1 17.2 8.5 16.5 29.5H14.5c0-9.5 10.5-6.8 8.5-21.5" fill="var(--white-piece-fill)"/><path d="M24 18c.4 3-5.8 7.5-8.4 9.2-3.2 2.1-3 4.5-5.2 4.2-1.1-1 1.5-3.2 0-3.2-1.1 0 .2 1.3-1.1 2.1-1.1 0-4.2 1-4.2-4.2 0-2.2 6.4-12.5 6.4-12.5s2-2 2.1-3.7c-.8-1-.5-2.1-.5-3.2 1.1-1.1 3.2 2.6 3.2 2.6h2.1s.8-2.1 2.6-3.2c1.1 0 1.1 3.2 1.1 3.2" fill="var(--white-piece-fill)"/><circle cx="9.8" cy="25.2" r="0.8" fill="var(--white-piece-stroke)"/><circle cx="15.2" cy="15.4" r="0.8" fill="var(--white-piece-stroke)"/></g></svg>`,
+        wP: `<svg viewBox="0 0 45 45"><path d="M22.5 8.5c-2.4 0-4.3 1.9-4.3 4.3 0 1 .3 1.9.9 2.6-1.6 1-2.6 2.8-2.6 4.9 0 2.2 1 4.1 2.6 5.4-3.1 1.2-5.6 4.4-5.6 8.8 0 1 .8 1.7 1.7 1.7h17.4c.9 0 1.7-.7 1.7-1.7 0-4.4-2.5-7.6-5.6-8.8 1.6-1.3 2.6-3.2 2.6-5.4 0-2.1-1-3.9-2.6-4.9.6-.7.9-1.6.9-2.6 0-2.4-1.9-4.3-4.3-4.3z" fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        bK: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11V5.5M19.8 8h5.4" stroke-width="1.8"/><path d="M22.5 24.5s4.8-7.2 3.2-10.5c-.6-1.2-1.8-2.2-3.2-2.2s-2.6 1-3.2 2.2c-1.6 3.3 3.2 10.5 3.2 10.5" fill="var(--black-piece-fill)"/><path d="M11 37c5.8 3.6 17.2 3.6 23 0v-7.2c5.5-2 8.2-6.6 5.4-11.2-3.2-5.2-11.8-3-14.4 3.5V27v-3.8c-2.6-6.5-11.2-8.7-14.4-3.5-2.8 4.6-.1 9.2 5.4 11.2V37z" fill="var(--black-piece-fill)"/><path d="M22.5 15v12M18 19.8h9M11 29.8c5.8-2.8 17.2-2.8 23 0M11 33.4c5.8-2.8 17.2-2.8 23 0"/></g></svg>`,
+        bQ: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" fill-rule="evenodd" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="11.5" r="2.1"/><circle cx="15" cy="8.5" r="2.1"/><circle cx="22.5" cy="7.2" r="2.3"/><circle cx="30" cy="8.5" r="2.1"/><circle cx="38" cy="11.5" r="2.1"/><path d="M8.5 26.5l-2-13.5 7 11.5-2.5-15 6.5 14.5 5-16 5 16 6.5-14.5-2.5 15 7-11.5-2 13.5c-9-1.6-19-1.6-28 0z"/><path d="M9 26.5c0 2.2 1.8 2.4 2.6 4.4.8 1.8.4 2.4-.2 3.8-1.2 1.2-1 2.6-.5 3.2 7.6 1.5 15.6 1.5 23.2 0 .5-.6.7-2-.5-3.2-.6-1.4-1-2-.2-3.8.8-2 2.6-2.2 2.6-4.4-9-1.6-18-1.6-27 0z"/><path d="M11.5 30.2c4.5-1.2 17.5-1.2 22 0M12 33.8c4.5-1.2 16.5-1.2 21 0" fill="none"/></g></svg>`,
+        bR: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" fill-rule="evenodd" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 39.5h28v-3.2h-28v3.2zM11.5 36.3v-4.2h22v4.2h-22zM10.5 14V8.5h4.2v2.4h5.3V8.5h5v2.4h5.3V8.5h4.2V14"/><path d="M34.5 14l-3 3.2h-18l-3-3.2"/><path d="M31.5 17.2v12.6h-18V17.2"/><path d="M31.5 29.8l1.8 2.5h-21.6l1.8-2.5"/><path d="M10.5 14h24" fill="none"/></g></svg>`,
+        bB: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g fill="var(--black-piece-fill)"><path d="M8.5 36.5c3.8-1 10.2.4 14-2 3.8 2.4 10.2 1 14 2 0 0 1.8.6 3.2 2.2-.8 1-1.8 1-3.2.5-3.8-1-10.2.5-14-1-3.8 1.5-10.2 0-14 1-1.4.5-2.4.5-3.2-.5 1.4-1.6 3.2-2.2 3.2-2.2z"/><path d="M14.8 32c2.8 2.8 12.6 2.8 15.4 0 .6-1.6 0-2.2 0-2.2 0-2.6-2.7-4.2-2.7-4.2 5.8-1.6 6.2-12-5.2-16-11.2 4-10.8 14.4-5.2 16 0 0-2.7 1.6-2.7 4.2 0 0-.6.6 0 2.2z"/><circle cx="22.5" cy="7.5" r="2.6"/></g><path d="M17.5 25.5h10M15 29.5h15M22.5 15v5.5M19.8 17.8h5.4"/></g></svg>`,
+        bN: `<svg viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 9.5c11.2 1 17.2 8.5 16.5 29.5H14.5c0-9.5 10.5-6.8 8.5-21.5" fill="var(--black-piece-fill)"/><path d="M24 18c.4 3-5.8 7.5-8.4 9.2-3.2 2.1-3 4.5-5.2 4.2-1.1-1 1.5-3.2 0-3.2-1.1 0 .2 1.3-1.1 2.1-1.1 0-4.2 1-4.2-4.2 0-2.2 6.4-12.5 6.4-12.5s2-2 2.1-3.7c-.8-1-.5-2.1-.5-3.2 1.1-1.1 3.2 2.6 3.2 2.6h2.1s.8-2.1 2.6-3.2c1.1 0 1.1 3.2 1.1 3.2" fill="var(--black-piece-fill)"/><circle cx="9.8" cy="25.2" r="0.8" fill="var(--black-piece-stroke)"/><circle cx="15.2" cy="15.4" r="0.8" fill="var(--black-piece-stroke)"/></g></svg>`,
+        bP: `<svg viewBox="0 0 45 45"><path d="M22.5 8.5c-2.4 0-4.3 1.9-4.3 4.3 0 1 .3 1.9.9 2.6-1.6 1-2.6 2.8-2.6 4.9 0 2.2 1 4.1 2.6 5.4-3.1 1.2-5.6 4.4-5.6 8.8 0 1 .8 1.7 1.7 1.7h17.4c.9 0 1.7-.7 1.7-1.7 0-4.4-2.5-7.6-5.6-8.8 1.6-1.3 2.6-3.2 2.6-5.4 0-2.1-1-3.9-2.6-4.9.6-.7.9-1.6.9-2.6 0-2.4-1.9-4.3-4.3-4.3z" fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      neo: {
+        wK: `<svg viewBox="0 0 45 45"><g fill="none" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,5 26,10 22.5,14 19,10" fill="var(--white-piece-fill)"/><path d="M12 16h21l-2 15H14l-2-15z" fill="var(--white-piece-fill)"/><path d="M10 35h25v4H10z" fill="var(--white-piece-fill)"/><path d="M22.5 19v8M18.5 23h8"/></g></svg>`,
+        wQ: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,5 27,13 36,9 32,27 13,27 9,9 18,13"/><rect x="11" y="30" width="23" height="4" rx="1.5"/><rect x="9" y="35" width="27" height="4" rx="1.5"/></g></svg>`,
+        wR: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8h5v4h4V8h5v4h4V8h5v7l-3 3v14h-18V18l-3-3V8z"/><rect x="9" y="35" width="27" height="4" rx="1.5"/></g></svg>`,
+        wB: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,6 32,20 27,32 18,32 13,20"/><line x1="17" y1="21" x2="28" y2="21"/><rect x="10" y="35" width="25" height="4" rx="1.5"/></g></svg>`,
+        wN: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 35V22l7-13 11 4 3 10-8 4v8H14z"/><polygon points="24,14 28,16 25,19"/><rect x="11" y="35" width="23" height="4" rx="1.5"/></g></svg>`,
+        wP: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,8 28,15 25,25 20,25 17,15"/><path d="M14 34l3-9h11l3 9H14z"/><rect x="11" y="35" width="23" height="4" rx="1.5"/></g></svg>`,
+        bK: `<svg viewBox="0 0 45 45"><g fill="none" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,5 26,10 22.5,14 19,10" fill="var(--black-piece-fill)"/><path d="M12 16h21l-2 15H14l-2-15z" fill="var(--black-piece-fill)"/><path d="M10 35h25v4H10z" fill="var(--black-piece-fill)"/><path d="M22.5 19v8M18.5 23h8"/></g></svg>`,
+        bQ: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,5 27,13 36,9 32,27 13,27 9,9 18,13"/><rect x="11" y="30" width="23" height="4" rx="1.5"/><rect x="9" y="35" width="27" height="4" rx="1.5"/></g></svg>`,
+        bR: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8h5v4h4V8h5v4h4V8h5v7l-3 3v14h-18V18l-3-3V8z"/><rect x="9" y="35" width="27" height="4" rx="1.5"/></g></svg>`,
+        bB: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,6 32,20 27,32 18,32 13,20"/><line x1="17" y1="21" x2="28" y2="21"/><rect x="10" y="35" width="25" height="4" rx="1.5"/></g></svg>`,
+        bN: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 35V22l7-13 11 4 3 10-8 4v8H14z"/><polygon points="24,14 28,16 25,19"/><rect x="11" y="35" width="23" height="4" rx="1.5"/></g></svg>`,
+        bP: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="22.5,8 28,15 25,25 20,25 17,15"/><path d="M14 34l3-9h11l3 9H14z"/><rect x="11" y="35" width="23" height="4" rx="1.5"/></g></svg>`
+      },
+      mythic: {
+        wK: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 4l3 5-3 5-3-5 3-5z"/><path d="M10 18c4-5 21-5 25 0l-3 15H13l-3-15z"/><path d="M9 36h27v3H9z"/><circle cx="22.5" cy="23" r="3.2" fill="none"/></g></svg>`,
+        wQ: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 4l2.5 5 5-2.5-2.5 5 6 3-4 13H14.5l-4-13 6-3-2.5-5 5 2.5 2.5-5z"/><path d="M10 35h25v4H10z"/></g></svg>`,
+        wR: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 9h4v4h4V9h7v4h4V9h4v7l-2.5 3v14h-19V19L11 16V9z"/><path d="M9 35h27v4H9z"/><circle cx="22.5" cy="24" r="2.5" fill="none"/></g></svg>`,
+        wB: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 5c7 7 9.5 15 5 25h-10c-4.5-10-2-18 5-25z"/><path d="M16 17l6.5-5 6.5 5"/><path d="M10 35h25v4H10z"/></g></svg>`,
+        wN: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 35c0-11 4-20 12-24l8 3 3 7-7 4 2 11H13z"/><path d="M25 11l5-5 2 5"/><circle cx="17" cy="21" r="1" fill="var(--white-piece-stroke)"/></g></svg>`,
+        wP: `<svg viewBox="0 0 45 45"><g fill="var(--white-piece-fill)" stroke="var(--white-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 7l4.5 6-4.5 6-4.5-6 4.5-6z"/><path d="M15 24c0-3 15-3 15 0l2 10H13l2-10z"/><path d="M10 35h25v4H10z"/></g></svg>`,
+        bK: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 4l3 5-3 5-3-5 3-5z"/><path d="M10 18c4-5 21-5 25 0l-3 15H13l-3-15z"/><path d="M9 36h27v3H9z"/><circle cx="22.5" cy="23" r="3.2" fill="none"/></g></svg>`,
+        bQ: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 4l2.5 5 5-2.5-2.5 5 6 3-4 13H14.5l-4-13 6-3-2.5-5 5 2.5 2.5-5z"/><path d="M10 35h25v4H10z"/></g></svg>`,
+        bR: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 9h4v4h4V9h7v4h4V9h4v7l-2.5 3v14h-19V19L11 16V9z"/><path d="M9 35h27v4H9z"/><circle cx="22.5" cy="24" r="2.5" fill="none"/></g></svg>`,
+        bB: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 5c7 7 9.5 15 5 25h-10c-4.5-10-2-18 5-25z"/><path d="M16 17l6.5-5 6.5 5"/><path d="M10 35h25v4H10z"/></g></svg>`,
+        bN: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 35c0-11 4-20 12-24l8 3 3 7-7 4 2 11H13z"/><path d="M25 11l5-5 2 5"/><circle cx="17" cy="21" r="1" fill="var(--black-piece-stroke)"/></g></svg>`,
+        bP: `<svg viewBox="0 0 45 45"><g fill="var(--black-piece-fill)" stroke="var(--black-piece-stroke)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 7l4.5 6-4.5 6-4.5-6 4.5-6z"/><path d="M15 24c0-3 15-3 15 0l2 10H13l2-10z"/><path d="M10 35h25v4H10z"/></g></svg>`
+      }
+    };
+
+    let currentPieceStyle = 'royal';
+    let PIECE_SVGS = { ...PIECE_STYLE_SETS.royal };
+    let customPieceGlyphs = { K: '', Q: '', R: '', B: '', N: '', P: '' };
+    let customGlyphEnabled = { K: false, Q: false, R: false, B: false, N: false, P: false };
+    let customSquareRadius = 6;
+
+    let boardSize = 8;
+    let isXiangqiMap = false;
+    let board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    let evoBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+    let turn = 'w';
+    let gameMode = 'pve';
+    let botElo = 1200;
+    let flipped = false;
+    let gameOver = false;
+    let selected = null;
+    let legalMovesForSelected = [];
+    let multiSelectEnabled = false;
+    let multiSelected = [];
+    let lastMove = null;
+    let pendingPromotion = null;
+    let historyStack = [];
+    let captured = { w: [], b: [] };
+    let lostStars = { w: 0, b: 0 };
+    let showBestHint = false;
+    let botTimerId = null;
+    let editorMode = 'off';
+    let editorColor = 'w';
+    let editorPiece = 'Q';
+    let editorLevel = 0;
+
+    function clearPendingBotTimer() {
+      if (botTimerId !== null) {
+        clearTimeout(botTimerId);
+        botTimerId = null;
+      }
+    }
+
+    function pieceColor(p) {
+      return p ? p[0] : null;
+    }
+
+    function pieceType(p) {
+      return p ? p[1] : null;
+    }
+
+    function opponent(c) {
+      return c === 'w' ? 'b' : 'w';
+    }
+
+    function inBounds(r, c, size = boardSize) {
+      return r >= 0 && r < size && c >= 0 && c < size;
+    }
+
+    function cloneBoard(b = board) {
+      return b.map(row => row.slice());
+    }
+
+    function createEmptyEvoBoard(size = boardSize) {
+      return Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => null)
+      );
+    }
+
+    function cloneEvoBoard(eb = evoBoard) {
+      return eb.map(row =>
+        row.map(cell => (cell ? { ...cell } : null))
+      );
+    }
+
+    function normalizeEvoCell(cell, type = 'P') {
+      const safeLevel = Math.max(0, Math.min(4, parseInt(cell?.level, 10) || 0));
+      const safeCharges = Math.max(0, Math.min(5, parseInt(cell?.charges, 10) || (1 + Math.floor(safeLevel / 2))));
+      const safeShield = Math.max(0, Math.min(5, parseInt(cell?.shield, 10) || (type === 'K' && safeLevel >= 1 ? 1 : 0)));
+      const safeCooldown = Math.max(0, parseInt(cell?.cooldown, 10) || 0);
+      return {
+        level: safeLevel,
+        charges: safeCharges,
+        shield: safeShield,
+        cooldown: safeCooldown,
+        justEvolved: Boolean(cell?.justEvolved)
+      };
+    }
+
+    function ensureEvo(r, c, type = null) {
+      if (!inBounds(r, c)) return normalizeEvoCell(null, type || 'P');
+      const p = board[r]?.[c];
+      const t = type || pieceType(p) || 'P';
+      evoBoard[r][c] = normalizeEvoCell(evoBoard[r][c], t);
+      return evoBoard[r][c];
+    }
+
+    function showEvoToast(msg) {
+      const toast = document.getElementById('evoToast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showEvoToast._timer);
+      showEvoToast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function shadeHex(hex, amount) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return '#fde68a';
+      const num = parseInt(clean, 16);
+      if (Number.isNaN(num)) return '#fde68a';
+      const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + amount));
+      const g = Math.min(255, Math.max(0, ((num >> 8) & 255) + amount));
+      const b = Math.min(255, Math.max(0, (num & 255) + amount));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function applyColorTheme({ boardLightEnd, boardDarkEnd, whitePieceFill, blackPieceFill }) {
+      const root = document.documentElement;
+      root.style.setProperty('--board-light-start', shadeHex(boardLightEnd, 14));
+      root.style.setProperty('--board-light-end', boardLightEnd);
+      root.style.setProperty('--board-dark-start', shadeHex(boardDarkEnd, 14));
+      root.style.setProperty('--board-dark-end', boardDarkEnd);
+      root.style.setProperty('--white-piece-fill', whitePieceFill);
+      root.style.setProperty('--white-piece-stroke', '#0f172a');
+      root.style.setProperty('--black-piece-fill', blackPieceFill);
+      root.style.setProperty('--black-piece-stroke', '#e2e8f0');
+
+      const ids = ['settingBoardLight', 'settingBoardDark', 'settingWhitePiece', 'settingBlackPiece'];
+      const vals = [boardLightEnd, boardDarkEnd, whitePieceFill, blackPieceFill];
+      ids.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (el) el.value = vals[idx];
+      });
+    }
+
+    function applyPieceStyle(styleKey) {
+      if (!PIECE_STYLE_SETS[styleKey]) return;
+      currentPieceStyle = styleKey;
+      PIECE_SVGS = { ...PIECE_STYLE_SETS[styleKey] };
+
+      document.querySelectorAll('.piece-style-btn').forEach(btn => {
+        const active = btn.getAttribute('data-piece-style') === styleKey;
+        btn.classList.toggle('border-cyan-400', active);
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-cyan-400/70', active);
+        btn.classList.toggle('border-slate-600', !active);
+      });
+
+      const previewEl = document.getElementById('settingPiecePreview');
+      if (previewEl) {
+        const types = ['K', 'Q', 'R', 'B', 'N', 'P'];
+        previewEl.innerHTML = types.map(t => `
+          <div class="flex flex-col items-center gap-0.5 py-1">
+            <span class="w-7 h-7 block">${PIECE_SVGS[`w${t}`]}</span>
+            <span class="text-[9px] text-slate-400 font-bold">${PIECE_VN_NAMES[t]}</span>
+          </div>
+        `).join('');
+      }
+
+      renderAll();
+    }
+
+    function createInitialBoard(size = boardSize, xiangqi = isXiangqiMap) {
+      const b = Array.from({ length: size }, () => Array(size).fill(null));
+      if (size === 2) {
+        b[0][0] = 'bK';
+        b[0][1] = 'bP';
+        b[1][0] = 'wP';
+        b[1][1] = 'wK';
+        return b;
+      }
+      if (size === 4) {
+        b[0] = ['bR', 'bN', 'bQ', 'bK'];
+        b[1] = ['bP', 'bP', 'bP', 'bP'];
+        b[2] = ['wP', 'wP', 'wP', 'wP'];
+        b[3] = ['wR', 'wN', 'wQ', 'wK'];
+        return b;
+      }
+
+      const backRank = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+      for (let c = 0; c < size; c++) {
+        const brPiece = backRank[c % backRank.length];
+        b[0][c] = `b${brPiece}`;
+        b[1][c] = 'bP';
+        b[size - 2][c] = 'wP';
+        b[size - 1][c] = `w${brPiece}`;
+      }
+      if (xiangqi) {
+        b[0][3] = 'bK';
+        b[0][4] = 'bQ';
+        b[size - 1][3] = 'wK';
+        b[size - 1][4] = 'wQ';
+      }
+      return b;
+    }
+
+    function pushHistory() {
+      historyStack.push({
+        board: cloneBoard(),
+        evoBoard: cloneEvoBoard(),
+        turn,
+        captured: { w: captured.w.slice(), b: captured.b.slice() },
+        lostStars: { w: lostStars.w, b: lostStars.b },
+        lastMove: lastMove ? { from: { ...lastMove.from }, to: { ...lastMove.to } } : null
+      });
+    }
+
+    function undoMove() {
+      if (historyStack.length === 0) return;
+      clearPendingBotTimer();
+      pendingPromotion = null;
+      document.getElementById('promotionModal')?.classList.add('hidden');
+      const steps = gameMode === 'pve' && historyStack.length >= 2 && turn === 'w' ? 2 : 1;
+      let snap = null;
+      for (let i = 0; i < steps && historyStack.length > 0; i++) {
+        snap = historyStack.pop();
+      }
+      if (!snap) return;
+      board = cloneBoard(snap.board);
+      evoBoard = cloneEvoBoard(snap.evoBoard);
+      turn = snap.turn;
+      captured = { w: snap.captured.w.slice(), b: snap.captured.b.slice() };
+      lostStars = { w: snap.lostStars.w, b: snap.lostStars.b };
+      lastMove = snap.lastMove;
+      selected = null;
+      legalMovesForSelected = [];
+      multiSelected = [];
+      gameOver = false;
+      document.getElementById('gameOverModal')?.classList.add('hidden');
+      renderAll();
+    }
+
+    function getSkillInfo(type, lvl) {
+      const map = {
+        P: {
+          passive: lvl >= 1 ? 'Tiến thêm 1 ô thẳng khi xuất phát hoặc đột phá' : 'Tiến 1 ô thẳng, ăn chéo 1 ô',
+          active: lvl >= 2 ? 'Bước Tiến Thần Tốc (+1 năng lượng tiến công)' : 'Chưa mở kỹ năng chủ động'
+        },
+        N: {
+          passive: lvl >= 2 ? 'Bước nhảy Lưỡng Cực: linh hoạt trên mọi hướng nhảy' : 'Đi hình chữ L, nhảy qua quân khác',
+          active: lvl >= 1 ? 'Đột Kích Mã Lực (+1 năng lượng tấn công)' : 'Chưa mở kỹ năng chủ động'
+        },
+        B: {
+          passive: lvl >= 1 ? 'Lá Chắn Đường Chéo: bền bỉ hơn trên đường chéo' : 'Đi chéo không giới hạn',
+          active: lvl >= 2 ? 'Hoán Vị Chéo (+1 năng lượng chiến thuật)' : 'Chưa mở kỹ năng chủ động'
+        },
+        R: {
+          passive: lvl >= 1 ? 'Càn Quét Hàng/Cột uy lực' : 'Đi ngang hoặc dọc không giới hạn',
+          active: lvl >= 2 ? 'Pháo Kích Đường Thẳng (hạ 1 quân địch cùng hàng)' : 'Chưa mở kỹ năng chủ động'
+        },
+        Q: {
+          passive: lvl >= 3 ? 'Quyền Năng Toàn Bản Đồ: đi tới mọi ô hợp lệ' : 'Đi ngang, dọc, chéo không giới hạn',
+          active: lvl >= 1 ? 'Bão Tố Hoàng Gia (+năng lượng chiến thuật)' : 'Chưa mở kỹ năng chủ động'
+        },
+        K: {
+          passive: 'Khiên Vàng: có khiên sẽ bước vào ô bị chiếu và tiêu hao 1 lớp khiên',
+          active: lvl >= 1 ? 'Triệu Hồi Khiên (+Khiên bảo hộ cho Vua)' : 'Chưa mở kỹ năng chủ động'
+        }
+      };
+      return map[type] || { passive: 'Tiêu chuẩn', active: 'Không có' };
+    }
+
+    function evolvePieceAt(r, c, targetLevel = null, byStar = false) {
+      const p = board[r]?.[c];
+      if (!p) return null;
+      const evo = ensureEvo(r, c, pieceType(p));
+      if (typeof targetLevel === 'number') {
+        evo.level = Math.max(0, Math.min(4, targetLevel));
+      } else if (byStar) {
+        evo.level = 4;
+      } else {
+        evo.level = Math.min(3, evo.level + 1);
+      }
+      evo.charges = Math.min(3, Math.max(evo.charges || 1, 1 + Math.floor(evo.level / 2)));
+      if (pieceType(p) === 'K' && evo.level >= 1) {
+        evo.shield = Math.max(evo.shield || 0, 1);
+      }
+      evo.justEvolved = true;
+      setTimeout(() => {
+        if (evoBoard[r]?.[c]) {
+          evoBoard[r][c].justEvolved = false;
+          renderBoard();
+        }
+      }, 600);
+      return evo;
+    }
+
+    function spendFiveStarsForColor(color) {
+      if ((lostStars[color] || 0) < 5) {
+        showEvoToast('Chưa đủ 5 ★ Sao tích lũy!');
+        return;
+      }
+      let targetPos = null;
+      if (selected && pieceColor(board[selected.r]?.[selected.c]) === color) {
+        const curLvl = evoBoard[selected.r]?.[selected.c]?.level || 0;
+        if (curLvl < 4) targetPos = { r: selected.r, c: selected.c };
+      }
+      if (!targetPos) {
+        let bestScore = -1;
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            const p = board[r][c];
+            if (!p || pieceColor(p) !== color) continue;
+            const lvl = evoBoard[r][c]?.level || 0;
+            if (lvl >= 4) continue;
+            const score = (lvl === 3 ? 10000 : lvl * 500) + (PIECE_VALUES[pieceType(p)] || 0);
+            if (score > bestScore) {
+              bestScore = score;
+              targetPos = { r, c };
+            }
+          }
+        }
+      }
+      if (!targetPos) {
+        showEvoToast('Tất cả quân của phe này đã đạt Tối thượng đột phá!');
+        return;
+      }
+
+      pushHistory();
+      lostStars[color] -= 5;
+      const p = board[targetPos.r][targetPos.c];
+      const curLvl = evoBoard[targetPos.r][targetPos.c]?.level || 0;
+      const nextLvl = curLvl >= 3 ? 4 : Math.max(3, curLvl + 1);
+      evolvePieceAt(targetPos.r, targetPos.c, nextLvl, nextLvl === 4);
+      showEvoToast(
+        `✦ Dùng 5★ nâng ${PIECE_VN_NAMES[pieceType(p)]} lên ${EVO_LEVEL_NAMES[nextLvl]}!`
+      );
+      renderAll();
+    }
+
+    function generatePseudoMoves(r, c, b = board, eb = evoBoard) {
+      const p = b[r]?.[c];
+      if (!p) return [];
+      const color = pieceColor(p);
+      const type = pieceType(p);
+      const evo = eb[r]?.[c] || { level: 0, shield: 0 };
+      const moves = [];
+
+      if (type === 'P') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRow = color === 'w' ? boardSize - 2 : 1;
+        const nr1 = r + dir;
+        if (inBounds(nr1, c) && !b[nr1][c]) {
+          moves.push({ from: { r, c }, to: { r: nr1, c } });
+          const nr2 = r + dir * 2;
+          if ((r === startRow || evo.level >= 1) && inBounds(nr2, c) && !b[nr2][c]) {
+            moves.push({ from: { r, c }, to: { r: nr2, c }, capture: null });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc;
+          if (inBounds(nr1, nc) && b[nr1][nc] && pieceColor(b[nr1][nc]) !== color) {
+            moves.push({ from: { r, c }, to: { r: nr1, c: nc }, capture: b[nr1][nc] });
+          }
+        }
+      } else if (type === 'N') {
+        const jumps = [
+          [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+          [1, -2], [1, 2], [2, -1], [2, 1]
+        ];
+        for (const [dr, dc] of jumps) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          const target = b[nr][nc];
+          if (!target || pieceColor(target) !== color) {
+            moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: target || null });
+          }
+        }
+      } else if (type === 'K') {
+        const shieldBonus = (evo.shield || 0) > 0 && evo.level >= 2 ? 2 : 1;
+        for (let dr = -shieldBonus; dr <= shieldBonus; dr++) {
+          for (let dc = -shieldBonus; dc <= shieldBonus; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            if (Math.max(Math.abs(dr), Math.abs(dc)) > 1 && (evo.shield || 0) <= 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const target = b[nr][nc];
+            if (!target || pieceColor(target) !== color) {
+              moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: target || null });
+            }
+          }
+        }
+      } else {
+        if (type === 'Q' && (evo.level || 0) >= 3) {
+          for (let nr = 0; nr < boardSize; nr++) {
+            for (let nc = 0; nc < boardSize; nc++) {
+              if (nr === r && nc === c) continue;
+              const target = b[nr][nc];
+              if (!target || pieceColor(target) !== color) {
+                moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: target || null });
+              }
+            }
+          }
+          return moves;
+        }
+
+        const dirs = [];
+        if (type === 'R' || type === 'Q') {
+          dirs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+        }
+        if (type === 'B' || type === 'Q') {
+          dirs.push([-1, -1], [-1, 1], [1, -1], [1, 1]);
+        }
+
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr;
+          let nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const target = b[nr][nc];
+            if (!target) {
+              moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: null });
+            } else {
+              if (pieceColor(target) !== color) {
+                moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: target });
+              }
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function isSquareAttacked(tr, tc, byColor, b = board, eb = evoBoard) {
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          const p = b[r][c];
+          if (!p || pieceColor(p) !== byColor) continue;
+          const ms = generatePseudoMoves(r, c, b, eb);
+          if (ms.some(m => m.to.r === tr && m.to.c === tc)) return true;
+        }
+      }
+      return false;
+    }
+
+    function findKing(color, b = board) {
+      if (!Array.isArray(b)) return null;
+      const rows = b.length;
+      for (let r = 0; r < rows; r++) {
+        const row = b[r];
+        if (!Array.isArray(row)) continue;
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === `${color}K`) return { r, c };
+        }
+      }
+      return null;
+    }
+
+    function isKingInCheck(color, b = board, eb = evoBoard) {
+      const k = findKing(color, b);
+      if (!k) return false;
+      return isSquareAttacked(k.r, k.c, opponent(color), b, eb);
+    }
+
+    function getLegalMoves(r, c) {
+      const p = board[r]?.[c];
+      if (!p) return [];
+      const color = pieceColor(p);
+      const type = pieceType(p);
+      const evo = evoBoard[r]?.[c] || { shield: 0 };
+      const pseudo = generatePseudoMoves(r, c);
+
+      return pseudo.filter(m => {
+        if (type === 'K' && (evo.shield || 0) > 0) {
+          return true;
+        }
+        const nb = cloneBoard();
+        const neb = cloneEvoBoard();
+        nb[m.to.r][m.to.c] = nb[m.from.r][m.from.c];
+        nb[m.from.r][m.from.c] = null;
+        neb[m.to.r][m.to.c] = neb[m.from.r][m.from.c];
+        neb[m.from.r][m.from.c] = null;
+        return !isKingInCheck(color, nb, neb);
+      });
+    }
+
+    function getAllLegalMovesForColor(color) {
+      const all = [];
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (pieceColor(board[r][c]) === color) {
+            all.push(...getLegalMoves(r, c));
+          }
+        }
+      }
+      return all;
+    }
+
+    function finishGame(title, reason) {
+      clearPendingBotTimer();
+      pendingPromotion = null;
+      document.getElementById('promotionModal')?.classList.add('hidden');
+      gameOver = true;
+      const tEl = document.getElementById('gameOverTitle');
+      const rEl = document.getElementById('gameOverReason');
+      if (tEl) tEl.textContent = title;
+      if (rEl) rEl.textContent = reason;
+      document.getElementById('gameOverModal')?.classList.remove('hidden');
+    }
+
+    function executeMove(move, promoChoice = 'Q') {
+      if (gameOver || !move?.from || !move?.to) return;
+      const { from, to } = move;
+      if (!inBounds(from.r, from.c) || !inBounds(to.r, to.c)) return;
+      const movingPiece = board[from.r][from.c];
+      if (!movingPiece) return;
+      const movingColor = pieceColor(movingPiece);
+      const movingType = pieceType(movingPiece);
+      const targetPiece = board[to.r][to.c];
+
+      clearPendingBotTimer();
+      pushHistory();
+
+      if (targetPiece) {
+        const capColor = pieceColor(targetPiece);
+        captured[movingColor].push(targetPiece);
+        lostStars[capColor] = (lostStars[capColor] || 0) + 1;
+        evolvePieceAt(from.r, from.c, null, false);
+      }
+
+      const movingEvo = evoBoard[from.r][from.c] ? { ...evoBoard[from.r][from.c] } : null;
+      if (movingType === 'K' && (movingEvo?.shield || 0) > 0) {
+        if (isSquareAttacked(to.r, to.c, opponent(movingColor))) {
+          movingEvo.shield = Math.max(0, movingEvo.shield - 1);
+          showEvoToast('🛡 Khiên Vua đã hấp thụ đòn chiếu!');
+        }
+      }
+
+      const validPromo = ['Q', 'R', 'B', 'N'].includes(promoChoice) ? promoChoice : 'Q';
+      let finalPiece = movingPiece;
+      if (movingType === 'P' && (to.r === 0 || to.r === boardSize - 1)) {
+        finalPiece = `${movingColor}${validPromo}`;
+      }
+
+      board[to.r][to.c] = finalPiece;
+      board[from.r][from.c] = null;
+      evoBoard[to.r][to.c] = movingEvo;
+      evoBoard[from.r][from.c] = null;
+
+      if (evoBoard[to.r][to.c] && (evoBoard[to.r][to.c].cooldown || 0) > 0) {
+        evoBoard[to.r][to.c].cooldown = Math.max(0, evoBoard[to.r][to.c].cooldown - 1);
+      }
+
+      lastMove = { from: { ...from }, to: { ...to } };
+      selected = null;
+      legalMovesForSelected = [];
+
+      if (targetPiece && pieceType(targetPiece) === 'K') {
+        renderAll();
+        const winnerName = movingColor === 'w' ? 'Quân Trắng' : 'Quân Đen';
+        finishGame(`${winnerName} Thắng!`, 'Quân Vua của đối phương đã bị hạ gục.');
+        return;
+      }
+
+      turn = opponent(movingColor);
+      renderAll();
+
+      const nextMoves = getAllLegalMovesForColor(turn);
+      const inChk = isKingInCheck(turn);
+      if (nextMoves.length === 0) {
+        if (inChk) {
+          const winnerName = movingColor === 'w' ? 'Quân Trắng' : 'Quân Đen';
+          finishGame(`${winnerName} Chiếu Hết!`, 'Không còn nước đi hợp lệ để thoát chiếu.');
+        } else {
+          finishGame('Hòa Cờ (Hết Nước Đi)', 'Bên tới lượt không còn nước đi hợp lệ.');
+        }
+        return;
+      }
+
+      if (gameMode === 'pve' && turn === 'b' && !gameOver) {
+        botTimerId = setTimeout(() => {
+          botTimerId = null;
+          runBotMove();
+        }, 220);
+      }
+    }
+
+    function evaluateBoard(b = board, eb = evoBoard) {
+      let score = 0;
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          const p = b[r][c];
+          if (!p) continue;
+          const baseVal = PIECE_VALUES[pieceType(p)] || 100;
+          const lvl = eb[r]?.[c]?.level || 0;
+          const evoBonus = lvl * 110;
+          const total = baseVal + evoBonus;
+          score += pieceColor(p) === 'w' ? total : -total;
+        }
+      }
+      return score;
+    }
+
+    function runBotMove() {
+      if (gameOver || turn !== 'b' || pendingPromotion) return;
+      const moves = getAllLegalMovesForColor('b');
+      if (moves.length === 0) return;
+
+      const randomFactor = Math.max(0.05, 1 - (botElo - 50) / 2950);
+      let chosen = moves[Math.floor(Math.random() * moves.length)];
+
+      if (Math.random() > randomFactor) {
+        let bestEval = Infinity;
+        for (const m of moves) {
+          const nb = cloneBoard();
+          const neb = cloneEvoBoard();
+          nb[m.to.r][m.to.c] = nb[m.from.r][m.from.c];
+          nb[m.from.r][m.from.c] = null;
+          neb[m.to.r][m.to.c] = neb[m.from.r][m.from.c];
+          neb[m.from.r][m.from.c] = null;
+          const capBonus = m.capture ? (pieceType(m.capture) === 'K' ? -50000 : -(PIECE_VALUES[pieceType(m.capture)] || 120) * 0.45) : 0;
+          const val = evaluateBoard(nb, neb) + capBonus;
+          if (val < bestEval) {
+            bestEval = val;
+            chosen = m;
+          }
+        }
+      }
+      executeMove(chosen, 'Q');
+    }
+
+    function handleSquareClick(r, c) {
+      if (gameOver || pendingPromotion) return;
+      if (gameMode === 'pve' && turn === 'b' && editorMode === 'off') return;
+
+      if (editorMode !== 'off') {
+        clearPendingBotTimer();
+        pushHistory();
+        if (editorMode === 'remove') {
+          board[r][c] = null;
+          evoBoard[r][c] = null;
+        } else if (editorMode === 'add') {
+          board[r][c] = `${editorColor}${editorPiece}`;
+          evoBoard[r][c] = {
+            level: editorLevel,
+            charges: 1 + Math.floor(editorLevel / 2),
+            shield: editorPiece === 'K' ? Math.max(1, editorLevel) : 0,
+            cooldown: 0,
+            justEvolved: editorLevel > 0
+          };
+        }
+        renderAll();
+        return;
+      }
+
+      if (multiSelectEnabled) {
+        const p = board[r][c];
+        if (!p) return;
+        const idx = multiSelected.findIndex(item => item.r === r && item.c === c);
+        if (idx >= 0) {
+          multiSelected.splice(idx, 1);
+        } else {
+          multiSelected.push({ r, c });
+        }
+        selected = { r, c };
+        renderInspector();
+        renderBoard();
+        return;
+      }
+
+      if (selected) {
+        const matchedMove = legalMovesForSelected.find(m => m.to.r === r && m.to.c === c);
+        if (matchedMove) {
+          const p = board[selected.r][selected.c];
+          if (pieceType(p) === 'P' && (r === 0 || r === boardSize - 1)) {
+            openPromotionModal(matchedMove);
+          } else {
+            executeMove(matchedMove, 'Q');
+          }
+          return;
+        }
+      }
+
+      const p = board[r][c];
+      if (p && pieceColor(p) === turn) {
+        selected = { r, c };
+        legalMovesForSelected = getLegalMoves(r, c);
+      } else {
+        selected = null;
+        legalMovesForSelected = [];
+      }
+      renderInspector();
+      renderBoard();
+    }
+
+    function openPromotionModal(move) {
+      pendingPromotion = move;
+      const color = pieceColor(board[move.from.r][move.from.c]);
+      const box = document.getElementById('promotionChoices');
+      if (!box) return;
+      box.innerHTML = ['Q', 'R', 'B', 'N'].map(t => `
+        <button type="button" data-promo="${t}" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex flex-col items-center gap-1">
+          <span class="w-8 h-8 block">${PIECE_SVGS[`${color}${t}`]}</span>
+          <span class="text-[10px] font-bold text-slate-200">${PIECE_VN_NAMES[t]}</span>
+        </button>
+      `).join('');
+      document.getElementById('promotionModal')?.classList.remove('hidden');
+
+      box.querySelectorAll('button[data-promo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = btn.getAttribute('data-promo');
+          document.getElementById('promotionModal')?.classList.add('hidden');
+          const m = pendingPromotion;
+          pendingPromotion = null;
+          if (m) executeMove(m, choice);
+        }, { once: true });
+      });
+    }
+
+    function activateSelectedSkill() {
+      if (!selected) return;
+      const { r, c } = selected;
+      const p = board[r][c];
+      if (!p) return;
+      const type = pieceType(p);
+      const evo = ensureEvo(r, c, type);
+      const lvl = evo.level || 0;
+
+      if ((evo.cooldown || 0) > 0) {
+        showEvoToast(`Kỹ năng đang hồi chiêu (${evo.cooldown} lượt)!`);
+        return;
+      }
+
+      if (type === 'K') {
+        const shieldGain = lvl >= 4 ? 2 : 1;
+        evo.shield = (evo.shield || 0) + shieldGain;
+        evo.cooldown = lvl >= 4 ? 1 : 2;
+        showEvoToast(`🛡 Vua triệu hồi +${shieldGain} Khiên bảo hộ (${EVO_LEVEL_NAMES[lvl]})!`);
+      } else if (type === 'Q') {
+        const gain = lvl >= 4 ? 2 : 1;
+        evo.charges = Math.min(5, (evo.charges || 0) + gain);
+        evo.cooldown = lvl >= 4 ? 1 : 2;
+        showEvoToast(`👑 Hậu kích hoạt Bão Tố Hoàng Gia (+${gain} Năng lượng · ${EVO_LEVEL_NAMES[lvl]})!`);
+      } else if (type === 'R') {
+        let eliminated = 0;
+        const opp = opponent(pieceColor(p));
+        for (let cc = 0; cc < boardSize; cc++) {
+          if (board[r][cc] && pieceColor(board[r][cc]) === opp && pieceType(board[r][cc]) !== 'K') {
+            board[r][cc] = null;
+            evoBoard[r][cc] = null;
+            eliminated++;
+            if (lvl < 4) break;
+          }
+        }
+        evo.cooldown = lvl >= 4 ? 2 : 3;
+        showEvoToast(eliminated > 0
+          ? `🚀 Xe (${EVO_LEVEL_NAMES[lvl]}) hạ ${eliminated} quân cùng hàng!`
+          : `🚀 Xe (${EVO_LEVEL_NAMES[lvl]}) kích hoạt pháo kích!`);
+      } else {
+        const gain = lvl >= 4 ? 2 : 1;
+        evo.charges = Math.min(5, (evo.charges || 0) + gain);
+        evo.cooldown = lvl >= 4 ? 1 : 2;
+        showEvoToast(`✦ ${PIECE_VN_NAMES[type]} (${EVO_LEVEL_NAMES[lvl]}) nhận +${gain} Năng lượng!`);
+      }
+
+      renderInspector();
+      renderBoard();
+    }
+
+    function renderInspector() {
+      const nameEl = document.getElementById('inspectorName');
+      const badgeEl = document.getElementById('inspectorBadge');
+      const descEl = document.getElementById('inspectorDesc');
+      const statsEl = document.getElementById('inspectorStats');
+      const skillBtn = document.getElementById('btnUseSkill');
+      if (!nameEl || !badgeEl || !descEl || !statsEl || !skillBtn) return;
+
+      if (!selected || !board[selected.r]?.[selected.c]) {
+        nameEl.textContent = multiSelected.length > 0
+          ? `Đang chọn ${multiSelected.length} quân cờ`
+          : 'Chưa chọn quân nào';
+        badgeEl.classList.add('hidden');
+        skillBtn.classList.add('hidden');
+        descEl.textContent = 'Bấm vào một quân cờ trên bàn cờ để xem bậc tiến hóa, kỹ năng bị động/chủ động và thông tin chiến thuật.';
+        statsEl.innerHTML = '';
+        return;
+      }
+
+      const p = board[selected.r][selected.c];
+      const type = pieceType(p);
+      const color = pieceColor(p);
+      const evo = evoBoard[selected.r][selected.c] || { level: 0, shield: 0, charges: 1, cooldown: 0 };
+      const lvl = evo.level || 0;
+      const lvlName = EVO_LEVEL_NAMES[lvl] || 'Khởi đầu';
+      const info = getSkillInfo(type, lvl);
+
+      nameEl.textContent = `${PIECE_VN_NAMES[type]} (${color === 'w' ? 'Trắng' : 'Đen'})`;
+      badgeEl.textContent = `${lvlName} (${lvl}/4)`;
+      badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (
+        lvl === 4 ? 'bg-gradient-to-r from-rose-500 to-amber-400 text-white' :
+        lvl === 3 ? 'bg-amber-400 text-slate-950' :
+        lvl === 2 ? 'bg-purple-600 text-white' :
+        lvl === 1 ? 'bg-sky-600 text-white' :
+        'bg-slate-700 text-slate-200'
+      );
+      badgeEl.classList.remove('hidden');
+
+      descEl.innerHTML = `<strong>Bị động:</strong> ${info.passive} · <strong>Chủ động:</strong> ${info.active}`;
+      statsEl.innerHTML = `
+        <span>⚡ Năng lượng: ${evo.charges ?? 1}</span>
+        <span>🛡 Khiên: ${evo.shield ?? 0}</span>
+        <span>⏳ Hồi chiêu: ${evo.cooldown ?? 0}</span>
+      `;
+
+      if (lvl >= 1 && color === turn) {
+        skillBtn.classList.remove('hidden');
+        skillBtn.disabled = (evo.cooldown || 0) > 0;
+        skillBtn.classList.toggle('opacity-50', (evo.cooldown || 0) > 0);
+      } else {
+        skillBtn.classList.add('hidden');
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      if (!boardEl || !Array.isArray(board) || board.length === 0) return;
+
+      const safeSize = Math.max(2, Math.min(64, parseInt(boardSize, 10) || 8));
+      const cellPx = safeSize <= 8 ? 64 : safeSize <= 16 ? 32 : safeSize <= 32 ? 16 : 8;
+      boardEl.style.gridTemplateColumns = `repeat(${safeSize}, minmax(0, 1fr))`;
+      boardEl.style.gridTemplateRows = `repeat(${safeSize}, minmax(0, 1fr))`;
+
+      const whiteKing = findKing('w');
+      const blackKing = findKing('b');
+      const wChecked = whiteKing && isKingInCheck('w');
+      const bChecked = blackKing && isKingInCheck('b');
+
+      let bestMove = null;
+      if (showBestHint && !gameOver) {
+        const moves = getAllLegalMovesForColor(turn);
+        if (moves.length > 0) bestMove = moves[0];
+      }
+
+      const legalMap = new Map();
+      legalMovesForSelected.forEach(m => legalMap.set(`${m.to.r},${m.to.c}`, m));
+
+      const multiSet = new Set(multiSelected.map(item => `${item.r},${item.c}`));
+
+      const frag = document.createDocumentFragment();
+      for (let vr = 0; vr < safeSize; vr++) {
+        for (let vc = 0; vc < safeSize; vc++) {
+          const r = flipped ? safeSize - 1 - vr : vr;
+          const c = flipped ? safeSize - 1 - vc : vc;
+          const p = board[r]?.[c] || null;
+          const evo = evoBoard[r]?.[c] || null;
+          const lvl = evo?.level || 0;
+
+          const sq = document.createElement('div');
+          const isLight = (r + c) % 2 === 0;
+          sq.className = `square ${isLight ? 'light' : 'dark'}`;
+          sq.style.borderRadius = `${customSquareRadius}px`;
+          if (lvl > 0) sq.classList.add(`evo-lvl-${lvl}`);
+          if (evo?.justEvolved) sq.classList.add('just-evolved');
+
+          if (selected && selected.r === r && selected.c === c) {
+            sq.classList.add('selected');
+          }
+          if (multiSet.has(`${r},${c}`)) {
+            sq.classList.add('multi-selected');
+          }
+          if (lastMove && ((lastMove.from.r === r && lastMove.from.c === c) || (lastMove.to.r === r && lastMove.to.c === c))) {
+            sq.classList.add('last-move');
+          }
+          if ((wChecked && whiteKing.r === r && whiteKing.c === c) || (bChecked && blackKing.r === r && blackKing.c === c)) {
+            sq.classList.add('in-check');
+          }
+          if (bestMove && ((bestMove.from.r === r && bestMove.from.c === c) || (bestMove.to.r === r && bestMove.to.c === c))) {
+            sq.classList.add('hint-move');
+          }
+
+          if (isXiangqiMap && safeSize === 8 && r === 4) {
+            sq.classList.add('river-band');
+            if (c === 3) {
+              const lbl = document.createElement('div');
+              lbl.className = 'river-label';
+              lbl.textContent = 'HÁN GIỚI · SỞ HÀ';
+              sq.appendChild(lbl);
+            }
+          } else if (isXiangqiMap && r === Math.floor(safeSize / 2) && c === Math.floor(safeSize / 2)) {
+            const lbl = document.createElement('div');
+            lbl.className = 'river-label';
+            lbl.textContent = 'HÁN GIỚI · SỞ HÀ';
+            sq.appendChild(lbl);
+          }
+
+          const moveObj = legalMap.get(`${r},${c}`);
+          if (moveObj) {
+            const indicator = document.createElement('div');
+            indicator.className = moveObj.capture ? 'legal-capture-ring' : 'legal-dot';
+            sq.appendChild(indicator);
+          }
+
+          if (p) {
+            const pColor = pieceColor(p);
+            const pType = pieceType(p);
+            const wrap = document.createElement('div');
+            wrap.className = 'piece-wrap';
+            const customSym = (customGlyphEnabled[pType] && customPieceGlyphs[pType]) ? customPieceGlyphs[pType].trim() : '';
+            const svgMarkup = PIECE_SVGS[p] || PIECE_STYLE_SETS.royal[p] || '';
+            if (customSym) {
+              wrap.innerHTML = `<span class="font-black text-sm sm:text-base px-1.5 py-0.5 rounded-lg ${pColor === 'w' ? 'bg-white text-slate-950 border border-slate-900' : 'bg-slate-900 text-amber-200 border border-amber-300/60'}">${customSym}</span>`;
+            } else if (svgMarkup) {
+              wrap.innerHTML = svgMarkup;
+            } else {
+              wrap.innerHTML = `<span class="font-black text-base ${pColor === 'w' ? 'text-white' : 'text-slate-900'}">${PIECE_VN_NAMES[pType] || pType}</span>`;
+            }
+            sq.appendChild(wrap);
+
+            if (lvl > 0 && cellPx >= 16) {
+              const badge = document.createElement('span');
+              badge.className = `evo-badge evo-badge-${lvl}`;
+              badge.textContent = lvl === 1 ? '★' : lvl === 2 ? '★★' : lvl === 3 ? '👑' : '✦✦';
+              sq.appendChild(badge);
+            }
+
+            if ((evo?.shield || 0) > 0 && cellPx >= 24) {
+              const pip = document.createElement('span');
+              pip.className = 'shield-pip';
+              pip.textContent = `🛡${evo.shield}`;
+              sq.appendChild(pip);
+            }
+          }
+
+          sq.addEventListener('click', () => handleSquareClick(r, c));
+          frag.appendChild(sq);
+        }
+      }
+
+      boardEl.innerHTML = '';
+      boardEl.appendChild(frag);
+    }
+
+    function renderSidePanels() {
+      const wCap = captured.w || [];
+      const bCap = captured.b || [];
+
+      const wCount = document.getElementById('sideWhiteCount');
+      const bCount = document.getElementById('sideBlackCount');
+      const wStars = document.getElementById('sideWhiteStars');
+      const bStars = document.getElementById('sideBlackStars');
+      const wSpend = document.getElementById('btnSpendStarWhite');
+      const bSpend = document.getElementById('btnSpendStarBlack');
+
+      if (wCount) wCount.textContent = `Đã ăn: ${wCap.length}`;
+      if (bCount) bCount.textContent = `Đã ăn: ${bCap.length}`;
+      if (wStars) wStars.textContent = `★ Sao: ${lostStars.w || 0}/5`;
+      if (bStars) bStars.textContent = `★ Sao: ${lostStars.b || 0}/5`;
+      if (wSpend) wSpend.classList.toggle('hidden', (lostStars.w || 0) < 5);
+      if (bSpend) bSpend.classList.toggle('hidden', (lostStars.b || 0) < 5);
+
+      const order = { Q: 0, R: 1, B: 2, N: 3, P: 4, K: 5 };
+      const sortPieces = arr => arr.slice().sort((a, b) => (order[pieceType(a)] ?? 9) - (order[pieceType(b)] ?? 9));
+
+      const wCapBox = document.getElementById('sideWhiteCaptured');
+      const bCapBox = document.getElementById('sideBlackCaptured');
+      if (wCapBox) {
+        wCapBox.innerHTML = sortPieces(wCap)
+          .map(p => `<span class="w-5 h-5 block">${PIECE_SVGS[p] || ''}</span>`).join('');
+      }
+      if (bCapBox) {
+        bCapBox.innerHTML = sortPieces(bCap)
+          .map(p => `<span class="w-5 h-5 block">${PIECE_SVGS[p] || ''}</span>`).join('');
+      }
+
+      let wMat = 0;
+      let bMat = 0;
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          const p = board[r][c];
+          if (!p) continue;
+          const v = (PIECE_VALUES[pieceType(p)] || 0) / 100;
+          if (pieceColor(p) === 'w') wMat += v;
+          else bMat += v;
+        }
+      }
+      const diff = Math.round((wMat - bMat) * 10) / 10;
+      const wAdv = document.getElementById('whiteAdvantage');
+      const bAdv = document.getElementById('blackAdvantage');
+      if (wAdv) wAdv.textContent = diff > 0 ? `+${diff} chất` : '';
+      if (bAdv) bAdv.textContent = diff < 0 ? `+${Math.abs(diff)} chất` : '';
+
+      const statusEl = document.getElementById('turnStatusText');
+      if (statusEl) {
+        statusEl.textContent = turn === 'w' ? 'Lượt của quân Trắng' : 'Lượt của quân Đen';
+      }
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderSidePanels();
+      renderInspector();
+    }
+
+    function updateEloLabel() {
+      const valEl = document.getElementById('eloValueLabel');
+      if (valEl) valEl.textContent = String(botElo);
+      const badge = document.getElementById('eloRankBadge');
+      if (!badge) return;
+      if (botElo < 600) badge.textContent = 'Tập sự';
+      else if (botElo < 1100) badge.textContent = 'Nghiệp dư';
+      else if (botElo < 1600) badge.textContent = 'Kỳ thủ';
+      else if (botElo < 2100) badge.textContent = 'Kiện tướng';
+      else if (botElo < 2600) badge.textContent = 'Đại kiện tướng';
+      else badge.textContent = 'Siêu máy tính';
+    }
+
+    function newGame() {
+      clearPendingBotTimer();
+      pendingPromotion = null;
+      document.getElementById('promotionModal')?.classList.add('hidden');
+
+      const sizeVal = document.getElementById('boardSizeSelect')?.value || '8';
+      if (sizeVal === 'xiangqi') {
+        boardSize = 8;
+        isXiangqiMap = true;
+      } else {
+        boardSize = parseInt(sizeVal, 10) || 8;
+        isXiangqiMap = false;
+      }
+
+      gameMode = document.getElementById('gameModeSelect')?.value || 'pve';
+      board = createInitialBoard(boardSize, isXiangqiMap);
+      evoBoard = createEmptyEvoBoard(boardSize);
+      turn = 'w';
+      gameOver = false;
+      selected = null;
+      legalMovesForSelected = [];
+      multiSelected = [];
+      lastMove = null;
+      historyStack = [];
+      captured = { w: [], b: [] };
+      lostStars = { w: 0, b: 0 };
+
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (board[r][c]) {
+            ensureEvo(r, c, pieceType(board[r][c]));
+          }
+        }
+      }
+
+      document.getElementById('gameOverModal')?.classList.add('hidden');
+      renderAll();
+    }
+
+    function bindEvents() {
+      const drawer = document.getElementById('subMenuDrawer');
+      const drawerTitle = document.getElementById('subMenuTitle');
+      const drawerSubtitle = document.getElementById('subMenuSubtitle');
+      const hubMeta = {
+        match: {
+          title: '♟ Ván Đấu & Máy',
+          subtitle: 'Chọn chế độ chơi, kích thước bàn cờ, trình độ Máy (Elo) hoặc tạo ván mới'
+        },
+        boardTools: {
+          title: '🧩 Thao Tác Bàn Cờ',
+          subtitle: 'Đi lại nước cờ, bật chế độ chọn nhiều quân hoặc đảo góc nhìn bàn cờ'
+        }
+      };
+
+      function toggleHubDrawer(key) {
+        if (!drawer) return;
+        const isAlreadyOpen = !drawer.classList.contains('hidden') && drawer.getAttribute('data-active-hub') === key;
+        document.querySelectorAll('[data-hub-menu]').forEach(btn => btn.classList.remove('is-active'));
+        document.querySelectorAll('.sub-menu-pane').forEach(pane => pane.classList.add('hidden'));
+
+        if (isAlreadyOpen) {
+          drawer.classList.add('hidden');
+          drawer.removeAttribute('data-active-hub');
+          return;
+        }
+
+        const activeBtn = document.querySelector(`[data-hub-menu="${key}"]`);
+        const activePane = document.getElementById(`subMenu-${key}`);
+        if (activeBtn) activeBtn.classList.add('is-active');
+        if (activePane) activePane.classList.remove('hidden');
+        if (hubMeta[key]) {
+          if (drawerTitle) drawerTitle.textContent = hubMeta[key].title;
+          if (drawerSubtitle) drawerSubtitle.textContent = hubMeta[key].subtitle;
+        }
+        drawer.setAttribute('data-active-hub', key);
+        drawer.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('[data-hub-menu]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleHubDrawer(btn.getAttribute('data-hub-menu'));
+        });
+      });
+
+      document.getElementById('btnCloseSubMenu')?.addEventListener('click', () => {
+        drawer?.classList.add('hidden');
+        drawer?.removeAttribute('data-active-hub');
+        document.querySelectorAll('[data-hub-menu]').forEach(btn => btn.classList.remove('is-active'));
+      });
+
+      document.getElementById('btnNewGame')?.addEventListener('click', newGame);
+      document.getElementById('btnPlayAgainModal')?.addEventListener('click', newGame);
+      document.getElementById('btnUndo')?.addEventListener('click', undoMove);
+      document.getElementById('btnFlipBoard')?.addEventListener('click', () => {
+        flipped = !flipped;
+        renderBoard();
+      });
+
+      document.getElementById('gameModeSelect')?.addEventListener('change', (e) => {
+        gameMode = e.target.value;
+        clearPendingBotTimer();
+        if (gameMode === 'pve' && turn === 'b' && !gameOver) {
+          botTimerId = setTimeout(() => {
+            botTimerId = null;
+            runBotMove();
+          }, 200);
+        }
+      });
+
+      document.getElementById('boardSizeSelect')?.addEventListener('change', newGame);
+
+      document.getElementById('eloSlider')?.addEventListener('input', (e) => {
+        botElo = parseInt(e.target.value, 10) || 1200;
+        updateEloLabel();
+      });
+
+      const multiBtn = document.getElementById('btnMultiSelect');
+      multiBtn?.addEventListener('click', () => {
+        multiSelectEnabled = !multiSelectEnabled;
+        if (!multiSelectEnabled) multiSelected = [];
+        multiBtn.innerHTML = `<span>☑</span><span>Chọn nhiều quân: ${multiSelectEnabled ? 'Bật' : 'Tắt'}</span>`;
+        multiBtn.classList.toggle('bg-sky-500/25', multiSelectEnabled);
+        renderAll();
+      });
+
+      document.getElementById('btnUseSkill')?.addEventListener('click', activateSelectedSkill);
+      document.getElementById('btnSpendStarWhite')?.addEventListener('click', () => spendFiveStarsForColor('w'));
+      document.getElementById('btnSpendStarBlack')?.addEventListener('click', () => spendFiveStarsForColor('b'));
+
+      const adminModal = document.getElementById('adminModal');
+      document.getElementById('btnOpenAdmin')?.addEventListener('click', () => adminModal?.classList.remove('hidden'));
+      document.getElementById('btnOpenAdminFab')?.addEventListener('click', () => adminModal?.classList.remove('hidden'));
+      document.getElementById('btnCloseAdmin')?.addEventListener('click', () => adminModal?.classList.add('hidden'));
+      adminModal?.addEventListener('click', (e) => {
+        if (e.target === adminModal) adminModal.classList.add('hidden');
+      });
+
+      document.getElementById('adminToggleTurn')?.addEventListener('click', () => {
+        clearPendingBotTimer();
+        turn = opponent(turn);
+        selected = null;
+        legalMovesForSelected = [];
+        renderAll();
+        if (gameMode === 'pve' && turn === 'b' && !gameOver) {
+          botTimerId = setTimeout(() => {
+            botTimerId = null;
+            runBotMove();
+          }, 220);
+        }
+      });
+
+      document.getElementById('adminRandomMove')?.addEventListener('click', () => {
+        const moves = getAllLegalMovesForColor(turn);
+        if (moves.length > 0) {
+          executeMove(moves[Math.floor(Math.random() * moves.length)], 'Q');
+        }
+      });
+
+      document.getElementById('adminClearBoard')?.addEventListener('click', () => {
+        pushHistory();
+        board = Array.from({ length: boardSize }, () => Array(boardSize).fill(null));
+        evoBoard = createEmptyEvoBoard(boardSize);
+        selected = null;
+        legalMovesForSelected = [];
+        multiSelected = [];
+        renderAll();
+      });
+
+      const hintBtn = document.getElementById('adminToggleHint');
+      hintBtn?.addEventListener('click', () => {
+        showBestHint = !showBestHint;
+        hintBtn.textContent = `Gợi ý nước tốt: ${showBestHint ? 'Bật' : 'Tắt'}`;
+        renderBoard();
+      });
+
+      const updateEditorStatus = () => {
+        const st = document.getElementById('editorStatusText');
+        if (!st) return;
+        st.textContent = editorMode === 'off'
+          ? 'Đang tắt'
+          : editorMode === 'remove'
+          ? 'Đang xóa quân'
+          : `Đặt ${editorColor === 'w' ? 'Trắng' : 'Đen'} · ${PIECE_VN_NAMES[editorPiece]} · ${EVO_LEVEL_NAMES[editorLevel]}`;
+      };
+
+      document.getElementById('editorModeAdd')?.addEventListener('click', () => {
+        editorMode = 'add';
+        updateEditorStatus();
+      });
+      document.getElementById('editorModeRemove')?.addEventListener('click', () => {
+        editorMode = 'remove';
+        updateEditorStatus();
+      });
+      document.getElementById('editorModeOff')?.addEventListener('click', () => {
+        editorMode = 'off';
+        updateEditorStatus();
+      });
+      document.getElementById('editorColorSelect')?.addEventListener('change', (e) => {
+        editorColor = e.target.value;
+        updateEditorStatus();
+      });
+      document.getElementById('editorLevelSelect')?.addEventListener('change', (e) => {
+        editorLevel = parseInt(e.target.value, 10) || 0;
+        updateEditorStatus();
+      });
+
+      document.querySelectorAll('.editor-piece-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          editorPiece = btn.getAttribute('data-editor-piece') || 'Q';
+          document.querySelectorAll('.editor-piece-btn').forEach(b => {
+            b.classList.remove('bg-amber-400/25', 'border', 'border-amber-300', 'text-amber-200');
+            b.classList.add('bg-slate-700', 'text-slate-200');
+          });
+          btn.classList.remove('bg-slate-700', 'text-slate-200');
+          btn.classList.add('bg-amber-400/25', 'border', 'border-amber-300', 'text-amber-200');
+          if (editorMode === 'off') editorMode = 'add';
+          updateEditorStatus();
+        });
+      });
+
+      document.getElementById('adminEvoPlusOne')?.addEventListener('click', () => {
+        if (!selected || !board[selected.r]?.[selected.c]) {
+          showEvoToast('Hãy chọn 1 quân trên bàn cờ trước!');
+          return;
+        }
+        pushHistory();
+        const cur = evoBoard[selected.r][selected.c]?.level || 0;
+        const next = Math.min(4, cur + 1);
+        evolvePieceAt(selected.r, selected.c, next, false);
+        showEvoToast(`Đã nâng lên ${EVO_LEVEL_NAMES[next]}!`);
+        renderAll();
+      });
+
+      document.getElementById('adminEvoMulti')?.addEventListener('click', () => {
+        const targets = multiSelected.length > 0 ? multiSelected : (selected ? [selected] : []);
+        if (targets.length === 0) {
+          showEvoToast('Hãy bật Chọn nhiều quân hoặc chọn ít nhất 1 quân!');
+          return;
+        }
+        pushHistory();
+        let count = 0;
+        targets.forEach(({ r, c }) => {
+          if (board[r]?.[c]) {
+            const cur = evoBoard[r][c]?.level || 0;
+            evolvePieceAt(r, c, Math.min(4, cur + 1), false);
+            count++;
+          }
+        });
+        showEvoToast(`Đã nâng cấp ${count} quân cờ!`);
+        renderAll();
+      });
+
+      document.getElementById('adminEvoResetPiece')?.addEventListener('click', () => {
+        if (!selected || !board[selected.r]?.[selected.c]) return;
+        pushHistory();
+        evolvePieceAt(selected.r, selected.c, 0, false);
+        renderAll();
+      });
+
+      document.getElementById('adminClearMultiSelect')?.addEventListener('click', () => {
+        multiSelected = [];
+        renderAll();
+      });
+
+      const setSideExtraFinal = (color) => {
+        pushHistory();
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            if (board[r][c] && pieceColor(board[r][c]) === color) {
+              evolvePieceAt(r, c, 4, true);
+            }
+          }
+        }
+        showEvoToast(`Toàn bộ quân ${color === 'w' ? 'Trắng' : 'Đen'} đạt Tối thượng đột phá!`);
+        renderAll();
+      };
+
+      document.getElementById('adminWhiteExtraFinal')?.addEventListener('click', () => setSideExtraFinal('w'));
+      document.getElementById('adminBlackExtraFinal')?.addEventListener('click', () => setSideExtraFinal('b'));
+
+      document.getElementById('adminAdd5StarWhite')?.addEventListener('click', () => {
+        lostStars.w = (lostStars.w || 0) + 5;
+        renderSidePanels();
+      });
+
+      document.getElementById('adminAdd5StarBlack')?.addEventListener('click', () => {
+        lostStars.b = (lostStars.b || 0) + 5;
+        renderSidePanels();
+      });
+
+      document.getElementById('adminForceWhiteWin')?.addEventListener('click', () => {
+        adminModal?.classList.add('hidden');
+        finishGame('Quân Trắng Thắng!', 'Kết quả được thiết lập bởi Quản trị viên.');
+      });
+      document.getElementById('adminForceBlackWin')?.addEventListener('click', () => {
+        adminModal?.classList.add('hidden');
+        finishGame('Quân Đen Thắng!', 'Kết quả được thiết lập bởi Quản trị viên.');
+      });
+      document.getElementById('adminForceDraw')?.addEventListener('click', () => {
+        adminModal?.classList.add('hidden');
+        finishGame('Hòa Cờ!', 'Kết quả được thiết lập bởi Quản trị viên.');
+      });
+
+      document.getElementById('settingBoardLight')?.addEventListener('input', (e) => {
+        const v = e.target.value;
+        document.documentElement.style.setProperty('--board-light-start', shadeHex(v, 14));
+        document.documentElement.style.setProperty('--board-light-end', v);
+      });
+
+      document.getElementById('settingBoardDark')?.addEventListener('input', (e) => {
+        const v = e.target.value;
+        document.documentElement.style.setProperty('--board-dark-start', shadeHex(v, 14));
+        document.documentElement.style.setProperty('--board-dark-end', v);
+      });
+
+      document.getElementById('settingWhitePiece')?.addEventListener('input', (e) => {
+        document.documentElement.style.setProperty('--white-piece-fill', e.target.value);
+      });
+
+      document.getElementById('settingBlackPiece')?.addEventListener('input', (e) => {
+        document.documentElement.style.setProperty('--black-piece-fill', e.target.value);
+      });
+
+      document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-theme-preset');
+          if (THEME_PRESETS[key]) {
+            applyColorTheme(THEME_PRESETS[key]);
+            showEvoToast(`Đã áp dụng bảng màu ${btn.textContent.trim()}!`);
+          }
+        });
+      });
+
+      document.getElementById('settingResetColors')?.addEventListener('click', () => {
+        applyColorTheme(THEME_PRESETS.classic);
+        applyPieceStyle('royal');
+        showEvoToast('Đã khôi phục phong cách quân và màu sắc mặc định.');
+      });
+
+      document.querySelectorAll('.piece-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const styleKey = btn.getAttribute('data-piece-style');
+          applyPieceStyle(styleKey);
+          showEvoToast(`Đã đổi kiểu quân sang ${btn.innerText.trim()}.`);
+        });
+      });
+
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('btnOpenSettings')?.addEventListener('click', () => settingsModal?.classList.remove('hidden'));
+      document.getElementById('btnCloseSettings')?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
+      settingsModal?.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      const customPieceTypeSelect = document.getElementById('customPieceTypeSelect');
+      const customPieceGlyphInput = document.getElementById('customPieceGlyphInput');
+      const customPieceUseGlyph = document.getElementById('customPieceUseGlyph');
+
+      const syncCustomPieceInputs = () => {
+        const t = customPieceTypeSelect?.value || 'K';
+        if (customPieceGlyphInput) customPieceGlyphInput.value = customPieceGlyphs[t] || '';
+        if (customPieceUseGlyph) customPieceUseGlyph.checked = Boolean(customGlyphEnabled[t]);
+      };
+
+      customPieceTypeSelect?.addEventListener('change', syncCustomPieceInputs);
+
+      document.getElementById('btnApplyCustomPiece')?.addEventListener('click', () => {
+        const t = customPieceTypeSelect?.value || 'K';
+        customPieceGlyphs[t] = (customPieceGlyphInput?.value || '').trim();
+        customGlyphEnabled[t] = Boolean(customPieceUseGlyph?.checked && customPieceGlyphs[t]);
+        renderBoard();
+        showEvoToast(`Đã lưu tùy chỉnh cho quân ${PIECE_VN_NAMES[t]}!`);
+      });
+
+      document.getElementById('btnApplyCustomBoard')?.addEventListener('click', () => {
+        const rawSize = parseInt(document.getElementById('customBoardSizeInput')?.value || '8', 10);
+        const nextSize = Math.max(2, Math.min(64, Number.isNaN(rawSize) ? 8 : rawSize));
+        const radiusVal = parseInt(document.getElementById('customSquareRadiusInput')?.value || '6', 10);
+        customSquareRadius = Math.max(0, Math.min(18, Number.isNaN(radiusVal) ? 6 : radiusVal));
+        const nextRiver = Boolean(document.getElementById('customRiverToggle')?.checked);
+
+        const sizeChanged = nextSize !== boardSize;
+        boardSize = nextSize;
+        isXiangqiMap = nextRiver;
+
+        const sizeSelect = document.getElementById('boardSizeSelect');
+        if (sizeSelect && !nextRiver && ['2', '4', '8', '16', '32', '64'].includes(String(nextSize))) {
+          sizeSelect.value = String(nextSize);
+        }
+
+        if (sizeChanged) {
+          newGame();
+        } else {
+          renderAll();
+        }
+        showEvoToast(`Đã áp dụng bàn cờ ${nextSize}x${nextSize}${nextRiver ? ' + Hán Giới' : ''}!`);
+      });
+
+      document.getElementById('btnResetCustomBoardPiece')?.addEventListener('click', () => {
+        customPieceGlyphs = { K: '', Q: '', R: '', B: '', N: '', P: '' };
+        customGlyphEnabled = { K: false, Q: false, R: false, B: false, N: false, P: false };
+        customSquareRadius = 6;
+        isXiangqiMap = false;
+        const radiusInput = document.getElementById('customSquareRadiusInput');
+        const riverInput = document.getElementById('customRiverToggle');
+        const sizeInput = document.getElementById('customBoardSizeInput');
+        if (radiusInput) radiusInput.value = '6';
+        if (riverInput) riverInput.checked = false;
+        if (sizeInput) sizeInput.value = String(boardSize);
+        syncCustomPieceInputs();
+        renderAll();
+        showEvoToast('Đã khôi phục quân và bàn cờ về mặc định.');
+      });
+    }
+
+    updateEloLabel();
+    applyPieceStyle('royal');
+    bindEvents();
+    newGame();
+  </script>
+</body>
+</html>
