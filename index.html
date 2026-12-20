@@ -955,12 +955,13 @@
 
           <div style="width: 100%; margin-top: 2px;">
             <div class="section-title">
-              <span id="roomsTitle" style="font-size: 14px;">Phòng Online</span>
+              <span id="roomsTitle" style="font-size: 14px;">Phòng Online (Khác máy / Khác tab)</span>
               <button class="btn btn-sm btn-outline" id="refreshRoomsBtn" type="button">
                 <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 <span>Làm mới</span>
               </button>
             </div>
+            <div class="muted" id="onlineSyncStatus" style="font-size: 11px; margin-bottom: 8px;">Đồng bộ khác máy qua mã phòng: Sẵn sàng</div>
             <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
               <input class="input" id="joinRoomCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã phòng (VD: 4821)..." style="flex: 1; min-width: 140px; padding: 8px 12px; font-size: 13px;" />
               <button class="btn btn-sm btn-success" id="joinByCodeBtn" type="button">Vào</button>
@@ -1060,6 +1061,9 @@
                   <circle cx="22.5" cy="35.5" r="1.5" fill="${accent}"/>`;
       }
 
+      const knightEyeFill = isWhite ? "#1e293b" : "#f8fafc";
+      const knightManeStroke = isWhite ? "#94a3b8" : "#475569";
+
       const shapes = {
         P: `
           <circle cx="22.5" cy="13.5" r="5" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
@@ -1074,14 +1078,13 @@
           ${detail}
         `,
         N: `
-          <path d="M13 34.5c.4-3.8 1.9-7.4 2.8-10.6.7-2.5-.2-5.4 1.3-7.7.9-1.4 2.4-2.3 3.7-3.1l-.9-3.6c1.5.5 3.1 1.4 4.2 2.5 4.8.2 8.7 4.1 8.7 9.9 0 4.6-2.1 8.6-5.2 12.6H13z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M18.2 16.5c-1.8 1.5-2.8 3.6-3.1 5.9" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-          <path d="M27.8 13.8c1.9 2.4 2.7 5.6 2.2 9.4-.4 3.2-1.8 6.4-3.7 9.8" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-          <circle cx="23.6" cy="16.4" r="1.35" fill="${stroke}"/>
-          <circle cx="23.9" cy="16.0" r="0.55" fill="${fill}"/>
-          <path d="M15.6 22.8c1.4-.4 2.7-.2 3.8.5" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-          <rect x="11" y="34" width="23" height="4.8" rx="2.4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-          <path d="M14.5 36.4h16" stroke="${accent}" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M13 33.5c.8-4.5 2.4-8.8 3.6-12.4.7-2.1-.6-4.5.8-6.7 1-1.5 2.7-2.4 4.1-3.3l-.9-3.6c1.6.5 3.4 1.5 4.4 2.7 4.7.4 8.3 4.3 8.3 9.9 0 4.6-2 8.9-5.1 13.1H13z" fill="${fill}" stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M18.2 15.2c-1.8 1.6-2.9 3.8-3.4 6.4" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+          <path d="M15.8 22.8c1.5-.3 3.1.1 4.3 1.1" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <path d="M27.6 13.4c2.1 2.7 2.9 6.2 2.3 10.2-.5 3.3-2 6.6-4 9.9" stroke="${knightManeStroke}" stroke-width="1.65" stroke-linecap="round" fill="none"/>
+          <circle cx="23.5" cy="15.8" r="1.5" fill="${knightEyeFill}" stroke="${stroke}" stroke-width="0.9"/>
+          <rect x="10.5" y="33.5" width="24" height="5.2" rx="2.6" fill="${fill}" stroke="${stroke}" stroke-width="2.1"/>
+          <path d="M14.5 36.1h16" stroke="${accent}" stroke-width="1.3" stroke-linecap="round"/>
           ${detail}
         `,
         B: `
@@ -1111,13 +1114,19 @@
         `
       };
 
-      return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${shapes[type] || ""}</svg>`;
+      const body = shapes[type] || shapes.P;
+      return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${body}</svg>`;
     }
 
-    // Hệ thống lưu trữ đa tầng tự động đồng bộ (localStorage + window.name + Cookie + IndexedDB + Hash + Top/Parent memory)
+    // Hệ thống lưu trữ đa tầng tự động đồng bộ
     const STORE_KEY = "chess_online_studio_store_v1";
     const VAULT_KEY = "chess_accounts_vault_v1";
     const MIRROR_KEY = "chess_accounts_vault_mirror_v1";
+    const BACKUP_KEYS = [
+      "chess_vault_backup_a",
+      "chess_vault_backup_b",
+      "chess_vault_backup_c"
+    ];
     const COOKIE_KEY = "chess_studio_session_v1";
     const ROOMS_KEY = "chess_online_rooms_v1";
     const IDB_NAME = "ChessOnlineStudioDB";
@@ -1144,6 +1153,23 @@
       { day: 6, coins: 120, gems: 3 },
       { day: 7, coins: 200, gems: 5 }
     ];
+
+    let authMode = "login";
+    let botPreferredColor = "w";
+    let botMoveTimer = null;
+    let toastTimer = null;
+    let replayState = { active: false, snapshots: [], index: 0 };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2400);
+    }
 
     function getTodayStr() {
       const d = new Date();
@@ -1345,19 +1371,24 @@
           if (Array.isArray(host.__chessVaultMemory)) sources.push(host.__chessVaultMemory);
         } catch (_e) {}
       }
+      const allLsKeys = [VAULT_KEY, MIRROR_KEY, ...BACKUP_KEYS];
+      for (const k of allLsKeys) {
+        try {
+          const raw = localStorage.getItem(k);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(parsed)) sources.push(parsed);
+        } catch (_e) {}
+        try {
+          const sraw = sessionStorage.getItem(k);
+          const sparsed = sraw ? JSON.parse(sraw) : [];
+          if (Array.isArray(sparsed)) sources.push(sparsed);
+        } catch (_e) {}
+      }
       try {
-        const raw = localStorage.getItem(VAULT_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(parsed)) sources.push(parsed);
-      } catch (_e) {}
-      try {
-        const raw = localStorage.getItem(MIRROR_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(parsed)) sources.push(parsed);
-      } catch (_e) {}
-      try {
-        if (window.name && window.name.startsWith("CHESS_VAULT:")) {
-          const parsed = JSON.parse(window.name.slice("CHESS_VAULT:".length));
+        if (window.name && window.name.indexOf("CHESS_VAULT:") !== -1) {
+          const idx = window.name.indexOf("CHESS_VAULT:");
+          const rawSlice = window.name.slice(idx + "CHESS_VAULT:".length);
+          const parsed = JSON.parse(rawSlice);
           if (Array.isArray(parsed)) sources.push(parsed);
         }
       } catch (_e) {}
@@ -1382,8 +1413,10 @@
       }
       try {
         const json = JSON.stringify(clean);
-        localStorage.setItem(VAULT_KEY, json);
-        localStorage.setItem(MIRROR_KEY, json);
+        for (const k of [VAULT_KEY, MIRROR_KEY, ...BACKUP_KEYS]) {
+          try { localStorage.setItem(k, json); } catch (_e) {}
+          try { sessionStorage.setItem(k, json); } catch (_e) {}
+        }
         try {
           window.name = "CHESS_VAULT:" + json;
         } catch (_e) {}
@@ -1413,32 +1446,43 @@
       const vault = loadVaultAccounts();
       const cookieData = readSessionCookie();
       const hashData = readVaultHash();
+      let parsed = {};
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        const merged = mergeAccounts(
-          vault,
-          Array.isArray(parsed.accounts) ? parsed.accounts : [],
-          cookieData && Array.isArray(cookieData.accounts) ? cookieData.accounts : [],
-          hashData && Array.isArray(hashData.accounts) ? hashData.accounts : []
-        );
-        const activeUser =
-          parsed.activeUsername ||
-          (cookieData && cookieData.activeUsername) ||
-          (hashData && hashData.activeUsername) ||
-          null;
-        return {
-          lang: parsed.lang === "en" ? "en" : "vi",
-          activeUsername: activeUser,
-          accounts: merged
-        };
-      } catch (_e) {
-        return {
-          lang: "vi",
-          activeUsername: (cookieData && cookieData.activeUsername) || (hashData && hashData.activeUsername) || null,
-          accounts: vault
-        };
+        parsed = raw ? JSON.parse(raw) : {};
+      } catch (_e) {}
+      if (!parsed || !parsed.activeUsername) {
+        try {
+          const sraw = sessionStorage.getItem(STORE_KEY);
+          const sparsed = sraw ? JSON.parse(sraw) : {};
+          if (sparsed && sparsed.activeUsername) parsed = sparsed;
+        } catch (_e) {}
       }
+      for (const host of getHostMemoryContainer()) {
+        try {
+          if (host.__chessStoreMemory && (!parsed || !parsed.activeUsername)) {
+            parsed = host.__chessStoreMemory;
+          }
+        } catch (_e) {}
+      }
+
+      const merged = mergeAccounts(
+        vault,
+        Array.isArray(parsed.accounts) ? parsed.accounts : [],
+        cookieData && Array.isArray(cookieData.accounts) ? cookieData.accounts : [],
+        hashData && Array.isArray(hashData.accounts) ? hashData.accounts : []
+      );
+      const activeUser =
+        parsed.activeUsername ||
+        (cookieData && cookieData.activeUsername) ||
+        (hashData && hashData.activeUsername) ||
+        (merged.length === 1 ? merged[0].username : null);
+
+      return {
+        lang: parsed.lang === "en" ? "en" : "vi",
+        activeUsername: activeUser,
+        accounts: merged
+      };
     }
 
     let store = loadStore();
@@ -1450,7 +1494,9 @@
         } catch (_e) {}
       }
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        const payload = JSON.stringify(store);
+        try { localStorage.setItem(STORE_KEY, payload); } catch (_e) {}
+        try { sessionStorage.setItem(STORE_KEY, payload); } catch (_e) {}
       } catch (_e) {}
       saveVaultAccounts(store.accounts);
     }
@@ -1629,7 +1675,6 @@
       if (piece === "P" && tr === 0) piece = "Q";
       if (piece === "p" && tr === 7) piece = "q";
 
-      // Nếu là nước nhập thành (Vua đi ngang 2 ô), di chuyển luôn Xe tương ứng
       if ((piece === "K" || piece === "k") && fc === 4 && Math.abs(tc - fc) === 2) {
         const row = fr;
         if (tc === 6) {
@@ -1661,21 +1706,15 @@
         next.bR7 = false;
       }
 
-      if (piece === "R") {
-        if (fr === 7 && fc === 0) next.wR0 = false;
-        if (fr === 7 && fc === 7) next.wR7 = false;
-      } else if (piece === "r") {
-        if (fr === 0 && fc === 0) next.bR0 = false;
-        if (fr === 0 && fc === 7) next.bR7 = false;
-      }
+      if (piece === "R" && fr === 7 && fc === 0) next.wR0 = false;
+      if (piece === "R" && fr === 7 && fc === 7) next.wR7 = false;
+      if (piece === "r" && fr === 0 && fc === 0) next.bR0 = false;
+      if (piece === "r" && fr === 0 && fc === 7) next.bR7 = false;
 
-      if (captured === "R") {
-        if (tr === 7 && tc === 0) next.wR0 = false;
-        if (tr === 7 && tc === 7) next.wR7 = false;
-      } else if (captured === "r") {
-        if (tr === 0 && tc === 0) next.bR0 = false;
-        if (tr === 0 && tc === 7) next.bR7 = false;
-      }
+      if (captured === "R" && tr === 7 && tc === 0) next.wR0 = false;
+      if (captured === "R" && tr === 7 && tc === 7) next.wR7 = false;
+      if (captured === "r" && tr === 0 && tc === 0) next.bR0 = false;
+      if (captured === "r" && tr === 0 && tc === 7) next.bR7 = false;
 
       return next;
     }
@@ -1684,32 +1723,51 @@
       const p = board[r][c];
       if (!p) return [];
       const color = pieceColor(p);
-      const legal = getPseudoMoves(board, r, c)
-        .filter(([tr, tc]) => {
-          const next = applyMoveRaw(board, r, c, tr, tc);
-          return !isInCheck(next, color);
-        })
-        .map(([tr, tc]) => [tr, tc]);
-
-      const rights = cloneCastling(castling || (game && game.castling));
       const enemy = color === "w" ? "b" : "w";
-      if (p === "K" && r === 7 && c === 4 && rights.wK && !isInCheck(board, "w")) {
-        if (rights.wR7 && board[7][7] === "R" && board[7][5] === "" && board[7][6] === "" &&
-            !isSquareAttacked(board, 7, 5, enemy) && !isSquareAttacked(board, 7, 6, enemy)) {
-          if (!legal.some(([mr, mc]) => mr === 7 && mc === 6)) legal.push([7, 6]);
+      const pseudo = getPseudoMoves(board, r, c);
+      const legal = [];
+
+      for (const [tr, tc] of pseudo) {
+        const next = applyMoveRaw(board, r, c, tr, tc);
+        if (!isInCheck(next, color)) {
+          legal.push([tr, tc]);
         }
-        if (rights.wR0 && board[7][0] === "R" && board[7][1] === "" && board[7][2] === "" && board[7][3] === "" &&
-            !isSquareAttacked(board, 7, 3, enemy) && !isSquareAttacked(board, 7, 2, enemy)) {
-          if (!legal.some(([mr, mc]) => mr === 7 && mc === 2)) legal.push([7, 2]);
-        }
-      } else if (p === "k" && r === 0 && c === 4 && rights.bK && !isInCheck(board, "b")) {
-        if (rights.bR7 && board[0][7] === "r" && board[0][5] === "" && board[0][6] === "" &&
-            !isSquareAttacked(board, 0, 5, enemy) && !isSquareAttacked(board, 0, 6, enemy)) {
-          if (!legal.some(([mr, mc]) => mr === 0 && mc === 6)) legal.push([0, 6]);
-        }
-        if (rights.bR0 && board[0][0] === "r" && board[0][1] === "" && board[0][2] === "" && board[0][3] === "" &&
-            !isSquareAttacked(board, 0, 3, enemy) && !isSquareAttacked(board, 0, 2, enemy)) {
-          if (!legal.some(([mr, mc]) => mr === 0 && mc === 2)) legal.push([0, 2]);
+      }
+
+      const rights = cloneCastling(castling);
+      if ((p === "K" || p === "k") && c === 4) {
+        const homeRow = color === "w" ? 7 : 0;
+        const kingRight = color === "w" ? rights.wK : rights.bK;
+        const ksRookRight = color === "w" ? rights.wR7 : rights.bR7;
+        const qsRookRight = color === "w" ? rights.wR0 : rights.bR0;
+        const ksRookPiece = color === "w" ? "R" : "r";
+        const qsRookPiece = color === "w" ? "R" : "r";
+
+        if (r === homeRow && kingRight && !isSquareAttacked(board, homeRow, 4, enemy)) {
+          if (
+            ksRookRight &&
+            board[homeRow][7] === ksRookPiece &&
+            !board[homeRow][5] &&
+            !board[homeRow][6] &&
+            !isSquareAttacked(board, homeRow, 5, enemy) &&
+            !isSquareAttacked(board, homeRow, 6, enemy)
+          ) {
+            const nextKs = applyMoveRaw(board, homeRow, 4, homeRow, 6);
+            if (!isInCheck(nextKs, color)) legal.push([homeRow, 6]);
+          }
+
+          if (
+            qsRookRight &&
+            board[homeRow][0] === qsRookPiece &&
+            !board[homeRow][1] &&
+            !board[homeRow][2] &&
+            !board[homeRow][3] &&
+            !isSquareAttacked(board, homeRow, 3, enemy) &&
+            !isSquareAttacked(board, homeRow, 2, enemy)
+          ) {
+            const nextQs = applyMoveRaw(board, homeRow, 4, homeRow, 2);
+            if (!isInCheck(nextQs, color)) legal.push([homeRow, 2]);
+          }
         }
       }
 
@@ -1719,15 +1777,14 @@
     function hasAnyLegalMove(board, color, castling = null) {
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          if (pieceColor(board[r][c]) === color && getLegalMoves(board, r, c, castling).length > 0) {
-            return true;
-          }
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          if (getLegalMoves(board, r, c, castling).length > 0) return true;
         }
       }
       return false;
     }
 
-    let authMode = "login";
     let game = {
       board: createInitialBoard(),
       castling: defaultCastlingRights(),
@@ -1743,22 +1800,100 @@
       myColor: "w",
       botElo: 1200,
       botThinking: false,
-      botBookSeed: 0,
-      moveSnapshots: []
+      botBookSeed: Math.floor(Math.random() * 100),
+      moveSnapshots: [createInitialBoard()]
     };
-    let replayState = { active: false, snapshots: [], index: 0 };
-    let botPreferredColor = "w";
-    let botMoveTimer = null;
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    // Quản lý phòng Online qua localStorage + BroadcastChannel + Đồng bộ máy chủ chia sẻ theo mã phòng (khác máy)
+    const ONLINE_RELAY_BASE = "https://kvdb.net/ChessOnlineStudioRoom_v1_";
+    let onlinePollTimer = null;
+
+    function setOnlineSyncLabel(text) {
+      const el = document.getElementById("onlineSyncStatus");
+      if (el) el.textContent = text;
     }
 
-    // Quản lý phòng Online qua localStorage + BroadcastChannel
+    function mergeRoomsList(localRooms, remoteRooms) {
+      const map = new Map();
+      for (const r of (Array.isArray(localRooms) ? localRooms : [])) {
+        if (!r || !r.id) continue;
+        map.set(String(r.id), Object.assign({}, r));
+      }
+      for (const rr of (Array.isArray(remoteRooms) ? remoteRooms : [])) {
+        if (!rr || !rr.id) continue;
+        const key = String(rr.id);
+        const cur = map.get(key);
+        const curMoves = cur && Array.isArray(cur.snapshots) ? cur.snapshots.length : 0;
+        const nextMoves = Array.isArray(rr.snapshots) ? rr.snapshots.length : 0;
+        if (!cur || nextMoves >= curMoves || rr.guest) {
+          map.set(key, Object.assign({}, cur || {}, rr));
+        }
+      }
+      return Array.from(map.values()).slice(0, 16);
+    }
+
+    async function pushRoomToCloud(room) {
+      if (!room || !room.id) return false;
+      try {
+        const res = await fetch(`${ONLINE_RELAY_BASE}${encodeURIComponent(String(room.id))}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({}, room, { updatedAt: Date.now() }))
+        });
+        if (res.ok) {
+          setOnlineSyncLabel(`Đã đồng bộ phòng #${room.id} (hỗ trợ 2 máy)`);
+          return true;
+        }
+      } catch (_e) {}
+      setOnlineSyncLabel(`Phòng #${room.id} đang chạy chế độ cục bộ / dự phòng`);
+      return false;
+    }
+
+    async function pullRoomFromCloud(roomId) {
+      const cleanId = String(roomId || "").trim();
+      if (!cleanId) return null;
+      try {
+        const res = await fetch(`${ONLINE_RELAY_BASE}${encodeURIComponent(cleanId)}?_=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.id && Array.isArray(data.board)) {
+          const rooms = loadRooms();
+          const merged = mergeRoomsList(rooms, [data]);
+          saveRooms(merged, false);
+          return data;
+        }
+      } catch (_e) {}
+      return null;
+    }
+
+    async function syncAllActiveOnlineRooms() {
+      const rooms = loadRooms();
+      if (game.mode === "online" && game.roomId) {
+        const remote = await pullRoomFromCloud(game.roomId);
+        if (remote) {
+          const curMoves = (game.moveSnapshots || []).length;
+          const remMoves = Array.isArray(remote.snapshots) ? remote.snapshots.length : 0;
+          if (remMoves !== curMoves || remote.turn !== game.turn || Boolean(remote.over) !== game.over || (!game.flipped && remote.guest)) {
+            syncOnlineStateFromRoom();
+            renderRooms();
+          }
+        }
+      } else if (rooms.length > 0) {
+        await pullRoomFromCloud(rooms[0].id);
+        renderRooms();
+      }
+    }
+
+    function startOnlinePolling() {
+      clearInterval(onlinePollTimer);
+      onlinePollTimer = setInterval(() => {
+        syncAllActiveOnlineRooms();
+      }, 1600);
+    }
+
     function loadRooms() {
       try {
         const raw = localStorage.getItem(ROOMS_KEY);
@@ -1773,14 +1908,14 @@
       return [];
     }
 
-    function saveRooms(rooms) {
+    function saveRooms(rooms, broadcast = true) {
       const clean = Array.isArray(rooms) ? rooms : [];
       try {
         window.__chessRoomsFallback = clean;
       } catch (_e) {}
       try {
         localStorage.setItem(ROOMS_KEY, JSON.stringify(clean));
-        if (bc) bc.postMessage({ type: "ROOMS_UPDATED" });
+        if (broadcast && bc) bc.postMessage({ type: "ROOMS_UPDATED" });
       } catch (_e) {}
     }
 
@@ -1797,7 +1932,7 @@
       const list = document.getElementById("roomsList");
       const rooms = loadRooms();
       if (rooms.length === 0) {
-        list.innerHTML = `<div class="muted" style="text-align:center; padding:10px;">Chưa có phòng online nào. Bấm "Tạo phòng" để mở phòng mới!</div>`;
+        list.innerHTML = `<div class="muted" style="text-align:center; padding:10px;">Chưa có phòng online nào. Bấm "Tạo phòng" để lấy mã phòng chia sẻ sang máy khác!</div>`;
         return;
       }
       const acc = getActiveAccount();
@@ -1808,8 +1943,8 @@
         return `
           <div class="room-row">
             <div>
-              <div style="font-weight:700; font-size:13px;">Phòng #${room.id} ${room.status === "playing" ? "· Đang đấu" : "· Đang chờ"}</div>
-              <div class="muted" style="font-size:12px;">Chủ: ${room.host} ${room.guest ? `· Khách: ${room.guest}` : ""}</div>
+              <div style="font-weight:700; font-size:13px;">Phòng #${room.id} ${room.status === "playing" ? "· Đang đấu" : "· Đang chờ đối thủ"}</div>
+              <div class="muted" style="font-size:12px;">Chủ: ${room.host} ${room.guest ? `· Khách: ${room.guest}` : `· Nhập mã #${room.id} ở máy khác để vào`}</div>
             </div>
             <button class="btn btn-sm ${isHost ? "btn-outline" : "btn-success"}" onclick="joinRoom('${room.id}')" ${canJoin ? "" : "disabled"}>
               ${isHost ? "Vào lại" : (room.guest === myName ? "Tiếp tục" : "Vào phòng")}
@@ -1819,7 +1954,7 @@
       }).join("");
     }
 
-    function createOnlineRoom() {
+    async function createOnlineRoom() {
       clearTimeout(botMoveTimer);
       replayState.active = false;
       document.getElementById("replayControls").classList.add("hidden");
@@ -1843,7 +1978,7 @@
         snapshots: [initialBoard]
       };
       rooms.unshift(newRoom);
-      saveRooms(rooms.slice(0, 12));
+      saveRooms(rooms.slice(0, 16));
 
       game = {
         board: cloneBoard(initialBoard),
@@ -1869,18 +2004,30 @@
 
       renderRooms();
       renderBoard();
-      showToast(`Đã tạo phòng Online #${id}!`);
+      await pushRoomToCloud(newRoom);
+      startOnlinePolling();
+      showToast(`Đã tạo phòng Online #${id} — Gửi mã này cho máy kia nhập để đấu!`);
     }
 
-    window.joinRoom = function(roomId) {
+    window.joinRoom = async function(roomId) {
       clearTimeout(botMoveTimer);
       replayState.active = false;
       document.getElementById("replayControls").classList.add("hidden");
       switchPanel("panelGame");
 
       const cleanId = String(roomId || "").trim();
-      const rooms = loadRooms();
-      const room = rooms.find((r) => String(r.id) === cleanId);
+      let rooms = loadRooms();
+      let room = rooms.find((r) => String(r.id) === cleanId);
+
+      if (!room) {
+        setOnlineSyncLabel(`Đang tìm phòng #${cleanId} trên máy chủ...`);
+        const remoteRoom = await pullRoomFromCloud(cleanId);
+        if (remoteRoom) {
+          rooms = loadRooms();
+          room = rooms.find((r) => String(r.id) === cleanId) || remoteRoom;
+        }
+      }
+
       if (!room) {
         showToast(`Không tìm thấy phòng #${cleanId}!`);
         return;
@@ -1901,7 +2048,9 @@
           showToast("Phòng đã đủ 2 người chơi!");
           return;
         }
-        saveRooms(rooms);
+        const updatedList = mergeRoomsList(loadRooms(), [room]);
+        saveRooms(updatedList);
+        await pushRoomToCloud(room);
       }
 
       game = {
@@ -1927,6 +2076,7 @@
 
       renderRooms();
       renderBoard();
+      startOnlinePolling();
       showToast(`Đã vào phòng #${room.id} (Quân ${assignedColor === "w" ? "Trắng" : "Đen"})`);
     };
 
@@ -2462,8 +2612,10 @@
           room.turn = game.turn;
           room.lastMove = game.lastMove;
           room.over = game.over;
+          room.status = room.guest ? "playing" : room.status;
           room.snapshots = game.moveSnapshots.map(cloneBoard);
           saveRooms(rooms);
+          pushRoomToCloud(room);
         }
       }
 
@@ -3029,7 +3181,11 @@
       document.getElementById("botColorWhiteBtn").className = "btn btn-sm btn-outline";
     });
     document.getElementById("createRoomBtn").addEventListener("click", createOnlineRoom);
-    document.getElementById("refreshRoomsBtn").addEventListener("click", renderRooms);
+    document.getElementById("refreshRoomsBtn").addEventListener("click", async () => {
+      renderRooms();
+      await syncAllActiveOnlineRooms();
+      showToast("Đã làm mới danh sách & trạng thái phòng!");
+    });
     document.getElementById("joinByCodeBtn").addEventListener("click", () => {
       const codeInput = document.getElementById("joinRoomCodeInput");
       const code = String(codeInput.value || "").replace(/[^0-9a-zA-Z]/g, "").trim();
@@ -3108,11 +3264,15 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       syncView();
+      startOnlinePolling();
       const idbAccounts = await loadVaultFromIDB();
       if (idbAccounts.length > 0) {
         const merged = mergeAccounts(store.accounts, idbAccounts);
-        if (merged.length !== (store.accounts || []).length) {
+        if (merged.length !== (store.accounts || []).length || !store.activeUsername) {
           store.accounts = merged;
+          if (!store.activeUsername && merged.length > 0) {
+            store.activeUsername = merged[0].username;
+          }
           saveStore();
           syncView();
         }
