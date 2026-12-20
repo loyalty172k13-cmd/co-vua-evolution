@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Thiết lập biến màu và giao diện tổng thể theo phong cách hiện đại */
     :root {
       --bg-main: #0b1120;
       --bg-card: rgba(15, 23, 42, 0.92);
@@ -37,9 +38,10 @@
       min-height: 100vh;
       line-height: 1.5;
       padding: 16px 12px 48px;
+      overflow-x: hidden;
     }
 
-    /* Icon SVG giới hạn kích thước rõ ràng để không bao giờ bị phóng to */
+    /* Giới hạn kích thước tối đa cho icon SVG Xu và Gem */
     .coin-icon-svg,
     .gem-icon-svg {
       width: 16px;
@@ -56,6 +58,7 @@
       max-height: 18px;
     }
 
+    /* Bố cục 1 cột dọc căn giữa */
     .app-shell {
       width: 100%;
       max-width: 720px;
@@ -93,7 +96,6 @@
       display: none !important;
     }
 
-    /* Header & Top Bar */
     .brand-row {
       display: flex;
       align-items: center;
@@ -134,6 +136,7 @@
       gap: 6px;
     }
 
+    /* Nút bấm tinh tế có chiều sâu & hiệu ứng chuyển động */
     .btn {
       appearance: none;
       border: 1px solid rgba(148, 163, 184, 0.22);
@@ -219,87 +222,14 @@
       font-size: 12px;
       border-radius: 11px;
     }
-    /* Auth Screen (1 cột dọc, tối giản & có hình minh họa gọn) */
+
+    /* Màn hình đăng nhập tối giản 1 cột dọc */
     .auth-grid {
       display: flex;
       flex-direction: column;
       gap: 16px;
       max-width: 440px;
       margin: 8px auto 0;
-      width: 100%;
-    }
-
-    .auth-hero-mini {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 12px;
-      border-radius: 16px;
-      background: rgba(2, 6, 23, 0.48);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .auth-hero-mini svg {
-      width: 84px;
-      height: 52px;
-      max-width: 84px;
-      max-height: 52px;
-      flex-shrink: 0;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #082f49;
-      font-weight: 700;
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #34d399, #059669);
-      color: #022c22;
-      font-weight: 700;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #451a03;
-      font-weight: 700;
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.4);
-      color: #fca5a5;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border-subtle);
-      color: var(--text-main);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
-
-    /* Auth Screen (1 cột dọc, không hình minh họa thừa) */
-    .auth-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      max-width: 460px;
-      margin: 12px auto 0;
       width: 100%;
     }
 
@@ -382,7 +312,6 @@
       background: rgba(15, 23, 42, 0.9);
     }
 
-    /* HUD Bar */
     .hud-bar {
       display: flex;
       flex-wrap: wrap;
@@ -427,7 +356,6 @@
       font-size: 14px;
     }
 
-    /* Utility Bar: Điểm danh / Nhiệm vụ / Shop */
     .game-utility-bar {
       display: flex;
       flex-wrap: wrap;
@@ -447,7 +375,6 @@
       gap: 8px;
     }
 
-    /* Main Play Layout (1 cột dọc) */
     .play-layout {
       display: flex;
       flex-direction: column;
@@ -492,7 +419,7 @@
       border-color: rgba(251, 191, 36, 0.35);
     }
 
-    /* Bàn cờ bo góc 24px, ô cờ tách nhẹ bo góc 9px + Chi tiết skin bàn cờ */
+    /* Bàn cờ bo góc 24px và ô cờ bo góc 9px tách nhẹ */
     .board-container {
       width: 100%;
       display: flex;
@@ -556,7 +483,6 @@
       background: var(--board-dark);
     }
 
-    /* Chi tiết hoa văn/khảm trên từng ô của skin bàn cờ */
     .board-outer.skin-board-royal .square.light {
       background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde68a 75%, #f59e0b 100%);
       box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.25);
@@ -678,7 +604,6 @@
       transform: translateY(-1px) scale(1.04);
     }
 
-    /* Controls & Rooms */
     .controls-row {
       display: flex;
       flex-wrap: wrap;
@@ -763,7 +688,6 @@
       background: rgba(245, 158, 11, 0.16);
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -795,7 +719,6 @@
       font-size: 13px;
     }
 
-    /* Tối ưu riêng cho màn hình điện thoại nhỏ */
     @media (max-width: 520px) {
       body {
         padding: 10px 8px 36px;
@@ -897,35 +820,20 @@
       </div>
     </div>
 
-    <!-- AUTH SCREEN (1 cột dọc, tối giản & có hình minh họa gọn) -->
+    <!-- AUTH SCREEN -->
     <div class="card" id="authScreen">
       <div class="auth-grid">
-        <div class="auth-hero-mini">
-          <svg viewBox="0 0 120 72" aria-hidden="true">
-            <rect x="6" y="6" width="108" height="60" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
-            <rect x="16" y="14" width="22" height="22" rx="4" fill="#ebecd0"/>
-            <rect x="38" y="14" width="22" height="22" rx="4" fill="#739552"/>
-            <rect x="60" y="14" width="22" height="22" rx="4" fill="#ebecd0"/>
-            <rect x="82" y="14" width="22" height="22" rx="4" fill="#739552"/>
-            <rect x="16" y="36" width="22" height="22" rx="4" fill="#739552"/>
-            <rect x="38" y="36" width="22" height="22" rx="4" fill="#ebecd0"/>
-            <rect x="60" y="36" width="22" height="22" rx="4" fill="#739552"/>
-            <rect x="82" y="36" width="22" height="22" rx="4" fill="#ebecd0"/>
-            <circle cx="49" cy="25" r="7" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
-            <circle cx="71" cy="47" r="7" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
-          </svg>
-          <div>
-            <h1 id="authHeading" style="font-size: 20px; font-weight: 800; line-height: 1.25;">Chess Online Studio</h1>
-            <p class="muted" id="authSub" style="font-size: 12px; margin-top: 2px;">Kho tự động · Online · Bot · Quà ngày</p>
-          </div>
+        <div>
+          <h1 id="authHeading" style="font-size: 20px; font-weight: 800; line-height: 1.25;">Chess Online Studio</h1>
+          <p class="muted" id="authSub" style="font-size: 12px; margin-top: 2px;">Kho tự động · Online · Bot · Quà ngày</p>
         </div>
 
         <div class="auth-tabs">
-          <button class="btn btn-primary" id="tabLoginBtn">
+          <button class="btn btn-primary" id="tabLoginBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
             <span>Đăng nhập</span>
           </button>
-          <button class="btn btn-outline" id="tabRegisterBtn">
+          <button class="btn btn-outline" id="tabRegisterBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
             <span>Đăng ký</span>
           </button>
@@ -955,45 +863,37 @@
         </div>
       </div>
     </div>
-            <button class="btn btn-outline btn-sm" id="logoutBtn">
-              <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Thoát</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
     <!-- MAIN GAME WORKSPACE -->
     <div id="gameWorkspace" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
-      <!-- Thanh tiện ích Điểm danh / Nhiệm vụ / Shop / Lịch sử -->
       <div class="game-utility-bar">
         <div class="game-utility-group">
-          <button class="btn btn-sm btn-gold" id="openCheckinBtn">
+          <button class="btn btn-sm btn-gold" id="openCheckinBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span>Quà ngày</span>
           </button>
-          <button class="btn btn-sm btn-primary" id="openQuestsBtn">
+          <button class="btn btn-sm btn-primary" id="openQuestsBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Nhiệm vụ</span>
           </button>
-          <button class="btn btn-sm btn-outline" id="openShopBtn">
+          <button class="btn btn-sm btn-outline" id="openShopBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             <span>Shop</span>
           </button>
-          <button class="btn btn-sm btn-outline" id="openHistoryBtn">
+          <button class="btn btn-sm btn-outline" id="openHistoryBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
             <span>Replay</span>
           </button>
         </div>
         <div class="game-utility-group">
-          <button class="btn btn-sm btn-outline" id="backToGameBtn">
+          <button class="btn btn-sm btn-outline" id="backToGameBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></svg>
             <span>Bàn cờ</span>
           </button>
         </div>
       </div>
 
-      <!-- PANEL: CHƠI CỜ (1 cột dọc) -->
+      <!-- PANEL: CHƠI CỜ -->
       <div class="card" id="panelGame">
         <div class="play-layout">
           <div class="status-banner">
@@ -1012,29 +912,28 @@
           </div>
 
           <div class="controls-row">
-            <button class="btn btn-primary btn-sm" id="newLocalBtn">
+            <button class="btn btn-primary btn-sm" id="newLocalBtn" type="button">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <span>2 người</span>
             </button>
-            <button class="btn btn-gold btn-sm" id="newBotBtn">
+            <button class="btn btn-gold btn-sm" id="newBotBtn" type="button">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="7" width="16" height="12" rx="3"/><line x1="12" y1="3" x2="12" y2="7"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5"/></svg>
               <span>Đấu Bot</span>
             </button>
-            <button class="btn btn-success btn-sm" id="createRoomBtn">
+            <button class="btn btn-success btn-sm" id="createRoomBtn" type="button">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
               <span>Tạo phòng</span>
             </button>
-            <button class="btn btn-outline btn-sm" id="flipBoardBtn">
+            <button class="btn btn-outline btn-sm" id="flipBoardBtn" type="button">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
               <span>Xoay bàn</span>
             </button>
-            <button class="btn btn-danger btn-sm" id="resignBtn">
+            <button class="btn btn-danger btn-sm" id="resignBtn" type="button">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
               <span>Bỏ ván</span>
             </button>
           </div>
 
-          <!-- Tùy chỉnh Bot Stockfish / AI Elo 50 - 3000 -->
           <div style="width: 100%; padding: 10px 14px; border-radius: 14px; background: rgba(2, 6, 23, 0.58); border: 1px solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
               <span style="font-size: 12px; font-weight: 700; white-space: nowrap;">Elo <span id="botEloValue" style="color: var(--accent-gold);">1200</span></span>
@@ -1046,29 +945,26 @@
             </div>
           </div>
 
-          <!-- Replay Controls -->
           <div class="controls-row hidden" id="replayControls">
             <span class="badge badge-gold">Replay</span>
-            <button class="btn btn-sm btn-outline" id="replayPrevBtn">◀</button>
+            <button class="btn btn-sm btn-outline" id="replayPrevBtn" type="button">◀</button>
             <span id="replayStepText" style="font-size: 12px; font-weight: 700;">0 / 0</span>
-            <button class="btn btn-sm btn-outline" id="replayNextBtn">▶</button>
-            <button class="btn btn-sm btn-danger" id="replayExitBtn">Đóng</button>
+            <button class="btn btn-sm btn-outline" id="replayNextBtn" type="button">▶</button>
+            <button class="btn btn-sm btn-danger" id="replayExitBtn" type="button">Đóng</button>
           </div>
 
-          <!-- Danh sách phòng Online (đồng bộ qua localStorage + BroadcastChannel) -->
           <div style="width: 100%; margin-top: 2px;">
             <div class="section-title">
               <span id="roomsTitle" style="font-size: 14px;">Phòng Online</span>
-              <button class="btn btn-sm btn-outline" id="refreshRoomsBtn">
+              <button class="btn btn-sm btn-outline" id="refreshRoomsBtn" type="button">
                 <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 <span>Làm mới</span>
               </button>
             </div>
-            <!-- Thanh nhập mã phòng để vào nhanh -->
             <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
               <input class="input" id="joinRoomCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="Mã phòng (VD: 4821)..." style="flex: 1; min-width: 140px; padding: 8px 12px; font-size: 13px;" />
-              <button class="btn btn-sm btn-success" id="joinByCodeBtn">Vào</button>
-              <button class="btn btn-sm btn-outline hidden" id="copyRoomCodeBtn">Copy mã</button>
+              <button class="btn btn-sm btn-success" id="joinByCodeBtn" type="button">Vào</button>
+              <button class="btn btn-sm btn-outline hidden" id="copyRoomCodeBtn" type="button">Copy mã</button>
             </div>
             <div class="stack" id="roomsList"></div>
           </div>
@@ -1083,7 +979,7 @@
         </div>
         <div class="checkin-grid" id="checkinGrid"></div>
         <div style="margin-top: 14px; display: flex; justify-content: center;">
-          <button class="btn btn-gold" id="claimCheckinBtn">
+          <button class="btn btn-gold" id="claimCheckinBtn" type="button">
             <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
             <span>Nhận quà hôm nay</span>
           </button>
@@ -1125,9 +1021,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // 1. SVG ICON TIỀN & GEM (Không dùng emoji/font để tránh lỗi ô vuông)
-    // =========================================================================
+    // Icon SVG Xu và Gem sắc nét
     const COIN_SVG = `<svg class="coin-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#92400e" stroke-width="1.8"/>
       <circle cx="12" cy="12" r="7.2" fill="#fcd34d" stroke="#d97706" stroke-width="1.2"/>
@@ -1141,9 +1035,7 @@
       <polygon points="17,9 21,9 12,22 12,11" fill="#0284c7" opacity="0.9"/>
     </svg>`;
 
-    // =========================================================================
-    // 2. BỘ QUÂN CỜ SVG CÓ CHI TIẾT THEO TỪNG PIECE SKIN
-    // =========================================================================
+    // Bộ quân cờ SVG phong cách Staunton bo tròn theo từng skin
     function getPieceSVG(piece, pieceSkin = "staunton") {
       if (!piece) return "";
       const isWhite = piece === piece.toUpperCase();
@@ -1155,14 +1047,12 @@
       let detail = "";
 
       if (pieceSkin === "royal") {
-        // Hoàng gia Kim Bảo: điểm nhấn vàng kim, vương miện/hoa văn kim cương trên thân quân
         fill = isWhite ? "#fffbeb" : "#29153b";
         stroke = isWhite ? "#b45309" : "#fbbf24";
         accent = isWhite ? "#f59e0b" : "#fde047";
         detail = `<circle cx="22.5" cy="27" r="2.2" fill="${accent}" stroke="${stroke}" stroke-width="1.1"/>
                   <path d="M18.5 35.5h8" stroke="${accent}" stroke-width="1.5" stroke-linecap="round"/>`;
       } else if (pieceSkin === "cyber") {
-        // Cyber Neon: đường mạch điện tử & lõi năng lượng phát sáng
         fill = isWhite ? "#ecfeff" : "#0f172a";
         stroke = isWhite ? "#0284c7" : "#38bdf8";
         accent = isWhite ? "#06b6d4" : "#818cf8";
@@ -1220,9 +1110,7 @@
       return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${shapes[type] || ""}</svg>`;
     }
 
-    // =========================================================================
-    // 3. HỆ THỐNG KHO TÀI KHOẢN ĐA TẦNG (localStorage + MIRROR + window.name + IndexedDB)
-    // =========================================================================
+    // Hệ thống lưu trữ đa tầng tự động đồng bộ
     const STORE_KEY = "chess_online_studio_store_v1";
     const VAULT_KEY = "chess_accounts_vault_v1";
     const MIRROR_KEY = "chess_accounts_vault_mirror_v1";
@@ -1231,63 +1119,15 @@
     const IDB_STORE = "vault";
 
     const BOARD_SKINS = [
-      {
-        id: "classic",
-        name: "Bàn cờ Cổ điển",
-        desc: "Mặt bàn nhám mịn truyền thống, viền xanh xám cân đối.",
-        light: "#ebecd0",
-        dark: "#739552",
-        frameClass: "",
-        coinCost: 0,
-        gemCost: 0
-      },
-      {
-        id: "royal",
-        name: "Bàn cờ Hoàng gia Khảm Vàng",
-        desc: "Ô tối sọc vân gỗ óc chó, ô sáng ánh ngọc trai, viền vàng kim.",
-        light: "#fde68a",
-        dark: "#78350f",
-        frameClass: "skin-board-royal",
-        coinCost: 160,
-        gemCost: 0
-      },
-      {
-        id: "cyber",
-        name: "Bàn cờ Cyber Grid",
-        desc: "Lưới tọa độ phát sáng xanh ngọc & khung thép tối màu.",
-        light: "#1e293b",
-        dark: "#172554",
-        frameClass: "skin-board-cyber",
-        coinCost: 0,
-        gemCost: 8
-      }
+      { id: "classic", name: "Bàn cờ Cổ điển", desc: "Mặt bàn nhám mịn truyền thống, viền xanh xám cân đối.", light: "#ebecd0", dark: "#739552", frameClass: "", coinCost: 0, gemCost: 0 },
+      { id: "royal", name: "Bàn cờ Hoàng gia Khảm Vàng", desc: "Ô tối sọc vân gỗ óc chó, ô sáng ánh ngọc trai, viền vàng kim.", light: "#fde68a", dark: "#78350f", frameClass: "skin-board-royal", coinCost: 160, gemCost: 0 },
+      { id: "cyber", name: "Bàn cờ Cyber Grid", desc: "Lưới tọa độ phát sáng xanh ngọc & khung thép tối màu.", light: "#1e293b", dark: "#172554", frameClass: "skin-board-cyber", coinCost: 0, gemCost: 8 }
     ];
 
     const PIECE_SKINS = [
-      {
-        id: "staunton",
-        name: "Quân cờ Staunton Chuẩn",
-        desc: "Thiết kế cổ điển sắc nét, đế tròn cân đối.",
-        previewPiece: "K",
-        coinCost: 0,
-        gemCost: 0
-      },
-      {
-        id: "royal",
-        name: "Quân cờ Hoàng gia Kim Bảo",
-        desc: "Thêm ngọc tâm thân quân, viền ánh kim sang trọng.",
-        previewPiece: "Q",
-        coinCost: 180,
-        gemCost: 0
-      },
-      {
-        id: "cyber",
-        name: "Quân cờ Cyber Mạch Điện",
-        desc: "Thêm đường mạch năng lượng & viền xanh ngọc nổi bật.",
-        previewPiece: "N",
-        coinCost: 0,
-        gemCost: 10
-      }
+      { id: "staunton", name: "Quân cờ Staunton Chuẩn", desc: "Thiết kế cổ điển sắc nét, đế tròn cân đối.", previewPiece: "K", coinCost: 0, gemCost: 0 },
+      { id: "royal", name: "Quân cờ Hoàng gia Kim Bảo", desc: "Thêm ngọc tâm thân quân, viền ánh kim sang trọng.", previewPiece: "Q", coinCost: 180, gemCost: 0 },
+      { id: "cyber", name: "Quân cờ Cyber Mạch Điện", desc: "Thêm đường mạch năng lượng & viền xanh ngọc nổi bật.", previewPiece: "N", coinCost: 0, gemCost: 10 }
     ];
 
     const CHECKIN_REWARDS = [
@@ -1333,16 +1173,10 @@
         quests: defaultQuests()
       }, acc || {});
 
-      if (!Array.isArray(base.ownedBoardSkins) || base.ownedBoardSkins.length === 0) {
-        base.ownedBoardSkins = ["classic"];
-      }
-      if (!Array.isArray(base.ownedPieceSkins) || base.ownedPieceSkins.length === 0) {
-        base.ownedPieceSkins = ["staunton"];
-      }
+      if (!Array.isArray(base.ownedBoardSkins) || base.ownedBoardSkins.length === 0) base.ownedBoardSkins = ["classic"];
+      if (!Array.isArray(base.ownedPieceSkins) || base.ownedPieceSkins.length === 0) base.ownedPieceSkins = ["staunton"];
       if (!Array.isArray(base.history)) base.history = [];
-      if (!base.checkin || typeof base.checkin !== "object") {
-        base.checkin = { streak: 0, lastDate: null };
-      }
+      if (!base.checkin || typeof base.checkin !== "object") base.checkin = { streak: 0, lastDate: null };
       if (base.questsDate !== today || !Array.isArray(base.quests)) {
         base.questsDate = today;
         base.quests = defaultQuests();
@@ -1385,9 +1219,7 @@
           const req = indexedDB.open(IDB_NAME, 1);
           req.onupgradeneeded = () => {
             const db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
-            }
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => resolve(null);
@@ -1519,9 +1351,7 @@
       };
     }
 
-    // =========================================================================
-    // 4. ENGINE CỜ VUA CƠ BẢN (Hợp lệ, chiếu, phong cấp, lịch sử replay)
-    // =========================================================================
+    // Logic bàn cờ, luật di chuyển và nhập thành Vua - Xe
     function createInitialBoard() {
       return [
         ["r", "n", "b", "q", "k", "b", "n", "r"],
@@ -1533,6 +1363,14 @@
         ["P", "P", "P", "P", "P", "P", "P", "P"],
         ["R", "N", "B", "Q", "K", "B", "N", "R"]
       ];
+    }
+
+    function defaultCastlingRights() {
+      return { wK: true, wR0: true, wR7: true, bK: true, bR0: true, bR7: true };
+    }
+
+    function cloneCastling(cr) {
+      return Object.assign(defaultCastlingRights(), cr || {});
     }
 
     function cloneBoard(b) {
@@ -1645,25 +1483,103 @@
       let piece = next[fr][fc];
       if (piece === "P" && tr === 0) piece = "Q";
       if (piece === "p" && tr === 7) piece = "q";
+
+      // Nếu là nước nhập thành (Vua đi ngang 2 ô), di chuyển luôn Xe tương ứng
+      if ((piece === "K" || piece === "k") && fc === 4 && Math.abs(tc - fc) === 2) {
+        const row = fr;
+        if (tc === 6) {
+          next[row][5] = next[row][7];
+          next[row][7] = "";
+        } else if (tc === 2) {
+          next[row][3] = next[row][0];
+          next[row][0] = "";
+        }
+      }
+
       next[tr][tc] = piece;
       next[fr][fc] = "";
       return next;
     }
 
-    function getLegalMoves(board, r, c) {
+    function updateCastlingRights(rights, board, fr, fc, tr, tc) {
+      const next = cloneCastling(rights);
+      const piece = board[fr][fc];
+      const captured = board[tr][tc];
+
+      if (piece === "K") {
+        next.wK = false;
+        next.wR0 = false;
+        next.wR7 = false;
+      } else if (piece === "k") {
+        next.bK = false;
+        next.bR0 = false;
+        next.bR7 = false;
+      }
+
+      if (piece === "R") {
+        if (fr === 7 && fc === 0) next.wR0 = false;
+        if (fr === 7 && fc === 7) next.wR7 = false;
+      } else if (piece === "r") {
+        if (fr === 0 && fc === 0) next.bR0 = false;
+        if (fr === 0 && fc === 7) next.bR7 = false;
+      }
+
+      if (captured === "R") {
+        if (tr === 7 && tc === 0) next.wR0 = false;
+        if (tr === 7 && tc === 7) next.wR7 = false;
+      } else if (captured === "r") {
+        if (tr === 0 && tc === 0) next.bR0 = false;
+        if (tr === 0 && tc === 7) next.bR7 = false;
+      }
+
+      return next;
+    }
+
+    function getLegalMoves(board, r, c, castling = null) {
       const p = board[r][c];
       if (!p) return [];
       const color = pieceColor(p);
-      return getPseudoMoves(board, r, c).filter(([tr, tc]) => {
-        const next = applyMoveRaw(board, r, c, tr, tc);
-        return !isInCheck(next, color);
-      });
+      const legal = getPseudoMoves(board, r, c)
+        .filter(([tr, tc]) => {
+          const next = applyMoveRaw(board, r, c, tr, tc);
+          return !isInCheck(next, color);
+        })
+        .map(([tr, tc]) => [tr, tc]);
+
+      // Kiểm tra các nước nhập thành hợp lệ cho Vua (luôn dùng quyền nhập thành chuẩn)
+      const rights = cloneCastling(castling || (game && game.castling));
+      const enemy = color === "w" ? "b" : "w";
+      if (p === "K" && r === 7 && c === 4 && rights.wK && !isInCheck(board, "w")) {
+        // Nhập thành gần Trắng: Vua từ e1(7,4) -> g1(7,6), Xe từ h1(7,7) -> f1(7,5)
+        if (rights.wR7 && board[7][7] === "R" && board[7][5] === "" && board[7][6] === "" &&
+            !isSquareAttacked(board, 7, 5, enemy) && !isSquareAttacked(board, 7, 6, enemy)) {
+          if (!legal.some(([mr, mc]) => mr === 7 && mc === 6)) legal.push([7, 6]);
+        }
+        // Nhập thành xa Trắng: Vua từ e1(7,4) -> c1(7,2), Xe từ a1(7,0) -> d1(7,3)
+        if (rights.wR0 && board[7][0] === "R" && board[7][1] === "" && board[7][2] === "" && board[7][3] === "" &&
+            !isSquareAttacked(board, 7, 3, enemy) && !isSquareAttacked(board, 7, 2, enemy)) {
+          if (!legal.some(([mr, mc]) => mr === 7 && mc === 2)) legal.push([7, 2]);
+        }
+      } else if (p === "k" && r === 0 && c === 4 && rights.bK && !isInCheck(board, "b")) {
+        // Nhập thành gần Đen: Vua từ e8(0,4) -> g8(0,6), Xe từ h8(0,7) -> f8(0,5)
+        if (rights.bR7 && board[0][7] === "r" && board[0][5] === "" && board[0][6] === "" &&
+            !isSquareAttacked(board, 0, 5, enemy) && !isSquareAttacked(board, 0, 6, enemy)) {
+          if (!legal.some(([mr, mc]) => mr === 0 && mc === 6)) legal.push([0, 6]);
+        }
+        // Nhập thành xa Đen: Vua từ e8(0,4) -> c8(0,2), Xe từ a8(0,0) -> d8(0,3)
+        if (rights.bR0 && board[0][0] === "r" && board[0][1] === "" && board[0][2] === "" && board[0][3] === "" &&
+            !isSquareAttacked(board, 0, 3, enemy) && !isSquareAttacked(board, 0, 2, enemy)) {
+          if (!legal.some(([mr, mc]) => mr === 0 && mc === 2)) legal.push([0, 2]);
+        }
+      }
+
+      return legal;
     }
 
-    function hasAnyLegalMove(board, color) {
+    function hasAnyLegalMove(board, color, castling = null) {
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-          if (pieceColor(board[r][c]) === color && getLegalMoves(board, r, c).length > 0) {
+          if (pieceColor(board[r][c]) === color && getLegalMoves(board, r, c, castling).length > 0) {
             return true;
           }
         }
@@ -1671,12 +1587,10 @@
       return false;
     }
 
-    // =========================================================================
-    // 5. TRẠNG THÁI GAME, ONLINE ROOMS & REPLAY
-    // =========================================================================
     let authMode = "login";
     let game = {
       board: createInitialBoard(),
+      castling: defaultCastlingRights(),
       turn: "w",
       selected: null,
       legalMoves: [],
@@ -1689,6 +1603,7 @@
       myColor: "w",
       botElo: 1200,
       botThinking: false,
+      botBookSeed: 0,
       moveSnapshots: []
     };
     let replayState = { active: false, snapshots: [], index: 0 };
@@ -1703,6 +1618,7 @@
       showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    // Quản lý phòng Online qua localStorage + BroadcastChannel
     function loadRooms() {
       try {
         const raw = localStorage.getItem(ROOMS_KEY);
@@ -1741,7 +1657,7 @@
       const list = document.getElementById("roomsList");
       const rooms = loadRooms();
       if (rooms.length === 0) {
-        list.innerHTML = `<div class="muted" style="text-align:center; padding:10px;">Chưa có phòng online nào. Bấm "Tạo phòng Online" để mở phòng mới!</div>`;
+        list.innerHTML = `<div class="muted" style="text-align:center; padding:10px;">Chưa có phòng online nào. Bấm "Tạo phòng" để mở phòng mới!</div>`;
         return;
       }
       const acc = getActiveAccount();
@@ -1773,11 +1689,13 @@
       const rooms = loadRooms();
       const id = generateUniqueRoomCode(rooms);
       const initialBoard = createInitialBoard();
+      const initialCastling = defaultCastlingRights();
       const newRoom = {
         id,
         host: acc.username,
         guest: null,
         board: initialBoard,
+        castling: initialCastling,
         turn: "w",
         lastMove: null,
         over: false,
@@ -1789,6 +1707,7 @@
 
       game = {
         board: cloneBoard(initialBoard),
+        castling: cloneCastling(initialCastling),
         turn: "w",
         selected: null,
         legalMoves: [],
@@ -1799,8 +1718,9 @@
         mode: "online",
         roomId: id,
         myColor: "w",
-        botElo: game.botElo || 1200,
+        botElo: Number(document.getElementById("botEloSlider").value) || 1200,
         botThinking: false,
+        botBookSeed: Math.floor(Math.random() * 100),
         moveSnapshots: [cloneBoard(initialBoard)]
       };
 
@@ -1809,7 +1729,7 @@
 
       renderRooms();
       renderBoard();
-      showToast(`Đã tự tạo mã phòng #${id}! Chia sẻ mã này cho người chơi khác để vào đấu.`);
+      showToast(`Đã tạo phòng Online #${id}!`);
     }
 
     window.joinRoom = function(roomId) {
@@ -1818,52 +1738,71 @@
       document.getElementById("replayControls").classList.add("hidden");
       switchPanel("panelGame");
 
-      const cleanId = String(roomId || "").replace(/[^0-9]/g, "").trim();
-      const acc = getActiveAccount() || { username: "Khach_" + String(Math.floor(100 + Math.random() * 899)) };
+      const cleanId = String(roomId || "").trim();
       const rooms = loadRooms();
       const room = rooms.find((r) => String(r.id) === cleanId);
       if (!room) {
         showToast(`Không tìm thấy phòng #${cleanId}!`);
         return;
       }
-      if (room.host === acc.username) {
-        game.myColor = "w";
-      } else {
+
+      const acc = getActiveAccount() || { username: "Khach_" + String(Math.floor(100 + Math.random() * 899)) };
+      const isHost = room.host === acc.username;
+      let assignedColor = isHost ? "w" : "b";
+
+      if (!isHost) {
         if (!room.guest) {
           room.guest = acc.username;
           room.status = "playing";
-          saveRooms(rooms);
+          assignedColor = "b";
+        } else if (room.guest === acc.username) {
+          assignedColor = "b";
+        } else {
+          showToast("Phòng đã đủ 2 người chơi!");
+          return;
         }
-        game.myColor = "b";
+        saveRooms(rooms);
       }
-      game.mode = "online";
-      game.roomId = room.id;
-      game.board = cloneBoard(room.board);
-      game.turn = room.turn;
-      game.lastMove = room.lastMove;
-      game.over = room.over;
-      game.selected = null;
-      game.legalMoves = [];
-      game.flipped = game.myColor === "b";
-      game.moveSnapshots = Array.isArray(room.snapshots) ? room.snapshots.map(cloneBoard) : [cloneBoard(room.board)];
 
-      const codeInput = document.getElementById("joinRoomCodeInput");
-      if (codeInput) codeInput.value = room.id;
+      game = {
+        board: cloneBoard(room.board || createInitialBoard()),
+        castling: cloneCastling(room.castling),
+        turn: room.turn || "w",
+        selected: null,
+        legalMoves: [],
+        lastMove: room.lastMove || null,
+        flipped: assignedColor === "b",
+        over: Boolean(room.over),
+        resultText: room.over ? "Ván đấu đã kết thúc" : "",
+        mode: "online",
+        roomId: room.id,
+        myColor: assignedColor,
+        botElo: Number(document.getElementById("botEloSlider").value) || 1200,
+        botThinking: false,
+        botBookSeed: Math.floor(Math.random() * 100),
+        moveSnapshots: Array.isArray(room.snapshots) && room.snapshots.length > 0
+          ? room.snapshots.map(cloneBoard)
+          : [cloneBoard(room.board || createInitialBoard())]
+      };
 
       renderRooms();
       renderBoard();
-      showToast(`Đã vào phòng #${room.id} (Bạn cầm quân ${game.myColor === "w" ? "Trắng" : "Đen"})`);
+      showToast(`Đã vào phòng #${room.id} (Quân ${assignedColor === "w" ? "Trắng" : "Đen"})`);
     };
 
     function syncOnlineStateFromRoom() {
-      if (game.mode !== "online" || !game.roomId) return;
-      const room = loadRooms().find((r) => r.id === game.roomId);
+      if (game.mode !== "online" || !game.roomId || replayState.active) return;
+      const rooms = loadRooms();
+      const room = rooms.find((r) => String(r.id) === String(game.roomId));
       if (!room) return;
-      game.board = cloneBoard(room.board);
-      game.turn = room.turn;
-      game.lastMove = room.lastMove;
-      game.over = room.over;
-      game.moveSnapshots = Array.isArray(room.snapshots) ? room.snapshots.map(cloneBoard) : game.moveSnapshots;
+      game.board = cloneBoard(room.board || createInitialBoard());
+      game.castling = cloneCastling(room.castling);
+      game.turn = room.turn || "w";
+      game.lastMove = room.lastMove || null;
+      game.over = Boolean(room.over);
+      if (Array.isArray(room.snapshots) && room.snapshots.length > 0) {
+        game.moveSnapshots = room.snapshots.map(cloneBoard);
+      }
       renderBoard();
     }
 
@@ -1871,9 +1810,11 @@
       clearTimeout(botMoveTimer);
       replayState.active = false;
       document.getElementById("replayControls").classList.add("hidden");
-      const init = createInitialBoard();
+      switchPanel("panelGame");
+      const initial = createInitialBoard();
       game = {
-        board: init,
+        board: initial,
+        castling: defaultCastlingRights(),
         turn: "w",
         selected: null,
         legalMoves: [],
@@ -1884,22 +1825,25 @@
         mode: "local",
         roomId: null,
         myColor: "w",
-        botElo: game.botElo,
+        botElo: Number(document.getElementById("botEloSlider").value) || 1200,
         botThinking: false,
-        moveSnapshots: [cloneBoard(init)]
+        botBookSeed: Math.floor(Math.random() * 100),
+        moveSnapshots: [cloneBoard(initial)]
       };
       renderBoard();
-      showToast("Bắt đầu ván đấu 2 người cùng màn hình (1 máy)!");
+      showToast("Bắt đầu ván đấu 2 người cùng màn hình!");
     }
 
     function startNewBotGame() {
       clearTimeout(botMoveTimer);
       replayState.active = false;
       document.getElementById("replayControls").classList.add("hidden");
+      switchPanel("panelGame");
+      const initial = createInitialBoard();
       const elo = Number(document.getElementById("botEloSlider").value) || 1200;
-      const init = createInitialBoard();
       game = {
-        board: init,
+        board: initial,
+        castling: defaultCastlingRights(),
         turn: "w",
         selected: null,
         legalMoves: [],
@@ -1912,66 +1856,298 @@
         myColor: botPreferredColor,
         botElo: elo,
         botThinking: false,
-        moveSnapshots: [cloneBoard(init)]
+        botBookSeed: Math.floor(Math.random() * 100),
+        moveSnapshots: [cloneBoard(initial)]
       };
       renderBoard();
-      showToast(`Bắt đầu đấu với Bot (Elo ${elo}) - Bạn cầm ${botPreferredColor === "w" ? "Trắng" : "Đen"}!`);
-      if (game.turn !== game.myColor) {
+      showToast(`Bắt đầu đấu với Bot Elo ${elo}!`);
+      if (game.myColor !== "w") {
         scheduleBotMove();
       }
     }
 
-    const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+    // Bộ máy Bot Elo 50 - 3000 (Minimax Alpha-Beta + Quiescence + Đổi quân thực tế + PST + MVV-LVA)
+    const PIECE_VALUES = { P: 100, N: 320, B: 340, R: 510, Q: 940, K: 20000 };
+
+    const OPENING_BOOK = {
+      w: [
+        [[6, 4, 4, 4], [7, 6, 5, 5], [7, 5, 4, 2]],
+        [[6, 3, 4, 3], [7, 2, 5, 2], [6, 6, 5, 6]],
+        [[6, 2, 4, 2], [6, 4, 5, 4], [7, 6, 5, 5]]
+      ],
+      b: [
+        [[1, 4, 3, 4], [0, 6, 2, 5], [0, 5, 3, 2]],
+        [[1, 2, 3, 2], [1, 4, 2, 4], [0, 6, 2, 5]],
+        [[1, 6, 2, 6], [0, 5, 1, 6], [0, 6, 2, 5]]
+      ]
+    };
+
+    const PST_PAWN = [
+      [ 0,  0,  0,  0,  0,  0,  0,  0],
+      [50, 50, 50, 50, 50, 50, 50, 50],
+      [12, 16, 22, 28, 28, 22, 16, 12],
+      [ 6,  8, 14, 24, 24, 14,  8,  6],
+      [ 0,  4,  8, 18, 18,  8,  4,  0],
+      [ 4, -4, -8,  4,  4, -8, -4,  4],
+      [ 4,  8,  8,-16,-16,  8,  8,  4],
+      [ 0,  0,  0,  0,  0,  0,  0,  0]
+    ];
+
+    const PST_KNIGHT = [
+      [-50,-40,-30,-30,-30,-30,-40,-50],
+      [-40,-20,  0,  5,  5,  0,-20,-40],
+      [-30,  5, 15, 20, 20, 15,  5,-30],
+      [-30,  0, 15, 22, 22, 15,  0,-30],
+      [-30,  5, 15, 22, 22, 15,  5,-30],
+      [-30,  0, 10, 15, 15, 10,  0,-30],
+      [-40,-20,  0,  0,  0,  0,-20,-40],
+      [-50,-40,-30,-30,-30,-30,-40,-50]
+    ];
+
+    const PST_BISHOP = [
+      [-20,-10,-10,-10,-10,-10,-10,-20],
+      [-10,  5,  0,  5,  5,  0,  5,-10],
+      [-10, 10, 12, 12, 12, 12, 10,-10],
+      [-10,  0, 12, 14, 14, 12,  0,-10],
+      [-10,  6,  8, 14, 14,  8,  6,-10],
+      [-10,  8,  8,  8,  8,  8,  8,-10],
+      [-10,  6,  0,  0,  0,  0,  6,-10],
+      [-20,-10,-10,-10,-10,-10,-10,-20]
+    ];
+
+    const PST_ROOK = [
+      [ 0,  0,  5, 10, 10,  5,  0,  0],
+      [10, 16, 16, 16, 16, 16, 16, 10],
+      [-5,  0,  0,  0,  0,  0,  0, -5],
+      [-5,  0,  0,  0,  0,  0,  0, -5],
+      [-5,  0,  0,  0,  0,  0,  0, -5],
+      [-5,  0,  0,  0,  0,  0,  0, -5],
+      [-5,  0,  0,  0,  0,  0,  0, -5],
+      [ 0,  0,  0,  8,  8,  0,  0,  0]
+    ];
+
+    const PST_QUEEN = [
+      [-20,-10,-10, -5, -5,-10,-10,-20],
+      [-10,  0,  5,  0,  0,  5,  0,-10],
+      [-10,  5,  8,  8,  8,  8,  5,-10],
+      [ -5,  0,  8, 10, 10,  8,  0, -5],
+      [  0,  0,  8, 10, 10,  8,  0, -5],
+      [-10,  5,  8,  8,  8,  8,  5,-10],
+      [-10,  0,  5,  0,  0,  5,  0,-10],
+      [-20,-10,-10, -5, -5,-10,-10,-20]
+    ];
+
+    const PST_KING_MID = [
+      [-30,-40,-40,-50,-50,-40,-40,-30],
+      [-30,-40,-40,-50,-50,-40,-40,-30],
+      [-30,-40,-40,-50,-50,-40,-40,-30],
+      [-30,-40,-40,-50,-50,-40,-40,-30],
+      [-20,-30,-30,-40,-40,-30,-30,-20],
+      [-10,-20,-20,-20,-20,-20,-20,-10],
+      [ 15, 15,  0, -5, -5,  0, 15, 15],
+      [ 20, 30, 10,  0,  0, 10, 30, 20]
+    ];
+
+    function getPositionalBonus(type, r, c, isWhite) {
+      const rr = isWhite ? r : 7 - r;
+      if (type === "P") return PST_PAWN[rr][c];
+      if (type === "N") return PST_KNIGHT[rr][c];
+      if (type === "B") return PST_BISHOP[rr][c];
+      if (type === "R") return PST_ROOK[rr][c];
+      if (type === "Q") return PST_QUEEN[rr][c];
+      if (type === "K") return PST_KING_MID[rr][c];
+      return 0;
+    }
 
     function evaluateBoard(board) {
       let score = 0;
+      let wMobility = 0;
+      let bMobility = 0;
+
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const p = board[r][c];
           if (!p) continue;
           const isW = isWhitePiece(p);
           const type = p.toUpperCase();
-          let val = PIECE_VALUES[type] || 0;
-          const centerDist = Math.abs(3.5 - r) + Math.abs(3.5 - c);
-          if (type !== "K") val += Math.round((7 - centerDist) * 4);
-          score += isW ? val : -val;
+          const val = (PIECE_VALUES[type] || 0) + getPositionalBonus(type, r, c, isW);
+
+          const pseudo = getPseudoMoves(board, r, c);
+          let pressure = pseudo.length * 2;
+          for (const [mr, mc] of pseudo) {
+            if ((mr === 3 || mr === 4) && (mc === 3 || mc === 4)) {
+              pressure += 6;
+            }
+            const target = board[mr][mc];
+            if (target && isWhitePiece(target) !== isW) {
+              pressure += Math.round((PIECE_VALUES[target.toUpperCase()] || 0) * 0.04);
+            }
+          }
+
+          if (isW) {
+            score += val;
+            wMobility += pressure;
+          } else {
+            score -= val;
+            bMobility += pressure;
+          }
         }
       }
-      return score;
+
+      if (isInCheck(board, "b")) score += 28;
+      if (isInCheck(board, "w")) score -= 28;
+
+      return score + (wMobility - bMobility);
     }
 
-    function getAllLegalMovesForColor(board, color) {
+    function estimateExchangeDelta(board, fr, fc, tr, tc, moverColor) {
+      const movingPiece = board[fr][fc];
+      if (!movingPiece) return 0;
+      const enemyColor = moverColor === "w" ? "b" : "w";
+      const captured = board[tr][tc];
+      const capVal = captured ? (PIECE_VALUES[captured.toUpperCase()] || 0) : 0;
+      const atkVal = PIECE_VALUES[movingPiece.toUpperCase()] || 0;
+
+      const afterMove = applyMoveRaw(board, fr, fc, tr, tc);
+      const canEnemyRecapture = isSquareAttacked(afterMove, tr, tc, enemyColor);
+      if (!canEnemyRecapture) {
+        return capVal;
+      }
+
+      let minEnemyAttackerVal = Infinity;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = afterMove[r][c];
+          if (!p || pieceColor(p) !== enemyColor) continue;
+          const moves = getPseudoMoves(afterMove, r, c);
+          if (moves.some(([mr, mc]) => mr === tr && mc === tc)) {
+            const v = PIECE_VALUES[p.toUpperCase()] || 0;
+            if (v < minEnemyAttackerVal) minEnemyAttackerVal = v;
+          }
+        }
+      }
+
+      if (!Number.isFinite(minEnemyAttackerVal)) {
+        return capVal;
+      }
+
+      const afterRecapture = cloneBoard(afterMove);
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = afterRecapture[r][c];
+          if (!p || pieceColor(p) !== enemyColor) continue;
+          const v = PIECE_VALUES[p.toUpperCase()] || 0;
+          if (v === minEnemyAttackerVal) {
+            const moves = getPseudoMoves(afterRecapture, r, c);
+            if (moves.some(([mr, mc]) => mr === tr && mc === tc)) {
+              afterRecapture[tr][tc] = p;
+              afterRecapture[r][c] = "";
+              break;
+            }
+          }
+        }
+      }
+
+      const canWeRecapture = isSquareAttacked(afterRecapture, tr, tc, moverColor);
+      if (!canWeRecapture) {
+        return capVal - atkVal;
+      }
+
+      return capVal - Math.max(0, atkVal - Math.min(atkVal, minEnemyAttackerVal));
+    }
+
+    function scoreMoveForOrdering(board, m) {
+      let s = 0;
+      const movingPiece = board[m.fr][m.fc];
+      const moverColor = pieceColor(movingPiece);
+      const captured = board[m.tr][m.tc];
+
+      if (captured) {
+        const exch = estimateExchangeDelta(board, m.fr, m.fc, m.tr, m.tc, moverColor);
+        const vicVal = PIECE_VALUES[captured.toUpperCase()] || 0;
+        const atkVal = PIECE_VALUES[movingPiece.toUpperCase()] || 0;
+        s += 2500 + exch * 4 + (vicVal - atkVal * 0.25);
+      } else {
+        const exchNonCap = estimateExchangeDelta(board, m.fr, m.fc, m.tr, m.tc, moverColor);
+        if (exchNonCap < 0) {
+          s += exchNonCap * 3;
+        }
+      }
+
+      if (movingPiece === "P" && m.tr === 0) s += 900;
+      if (movingPiece === "p" && m.tr === 7) s += 900;
+      return s;
+    }
+
+    function getAllLegalMovesForColor(board, color, onlyCaptures = false, castling = null) {
       const all = [];
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const p = board[r][c];
           if (!p || pieceColor(p) !== color) continue;
-          const targets = getLegalMoves(board, r, c);
+          const targets = getLegalMoves(board, r, c, castling);
           for (const [tr, tc] of targets) {
+            if (onlyCaptures && !board[tr][tc]) continue;
             all.push({ fr: r, fc: c, tr, tc });
           }
         }
       }
+      all.sort((a, b) => scoreMoveForOrdering(board, b) - scoreMoveForOrdering(board, a));
       return all;
     }
 
-    function minimax(board, depth, alpha, beta, maximizing) {
+    function quiescence(board, alpha, beta, maximizing, qDepth, deadline) {
+      const standPat = evaluateBoard(board);
+      if (qDepth <= 0 || (deadline && performance.now() > deadline)) {
+        return standPat;
+      }
+
       const color = maximizing ? "w" : "b";
-      const moves = getAllLegalMovesForColor(board, color);
-      if (depth === 0 || moves.length === 0) {
-        if (moves.length === 0) {
-          if (isInCheck(board, color)) return maximizing ? -99999 - depth : 99999 + depth;
-          return 0;
+      const captures = getAllLegalMovesForColor(board, color, true);
+      if (captures.length === 0) return standPat;
+
+      if (maximizing) {
+        if (standPat >= beta) return beta;
+        if (standPat > alpha) alpha = standPat;
+        for (const m of captures) {
+          const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
+          const score = quiescence(next, alpha, beta, false, qDepth - 1, deadline);
+          if (score >= beta) return beta;
+          if (score > alpha) alpha = score;
         }
+        return alpha;
+      } else {
+        if (standPat <= alpha) return alpha;
+        if (standPat < beta) beta = standPat;
+        for (const m of captures) {
+          const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
+          const score = quiescence(next, alpha, beta, true, qDepth - 1, deadline);
+          if (score <= alpha) return alpha;
+          if (score < beta) beta = score;
+        }
+        return beta;
+      }
+    }
+
+    function minimax(board, depth, alpha, beta, maximizing, qDepth, deadline) {
+      const color = maximizing ? "w" : "b";
+      const moves = getAllLegalMovesForColor(board, color, false);
+      if (moves.length === 0) {
+        if (isInCheck(board, color)) return maximizing ? -100000 - depth * 120 : 100000 + depth * 120;
+        return 0;
+      }
+      if (deadline && performance.now() > deadline) {
         return evaluateBoard(board);
       }
-      moves.sort((a, b) => (board[b.tr][b.tc] ? 1 : 0) - (board[a.tr][a.tc] ? 1 : 0));
+      if (depth === 0) {
+        return quiescence(board, alpha, beta, maximizing, qDepth, deadline);
+      }
 
       if (maximizing) {
         let maxEval = -Infinity;
         for (const m of moves) {
           const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
-          const ev = minimax(next, depth - 1, alpha, beta, false);
+          const ev = minimax(next, depth - 1, alpha, beta, false, qDepth, deadline);
           if (ev > maxEval) maxEval = ev;
           if (ev > alpha) alpha = ev;
           if (beta <= alpha) break;
@@ -1981,7 +2157,7 @@
         let minEval = Infinity;
         for (const m of moves) {
           const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
-          const ev = minimax(next, depth - 1, alpha, beta, true);
+          const ev = minimax(next, depth - 1, alpha, beta, true, qDepth, deadline);
           if (ev < minEval) minEval = ev;
           if (ev < beta) beta = ev;
           if (beta <= alpha) break;
@@ -1990,30 +2166,107 @@
       }
     }
 
-    function pickBotMove(board, botColor, elo) {
-      const moves = getAllLegalMovesForColor(board, botColor);
-      if (moves.length === 0) return null;
-
-      if (elo <= 450 && Math.random() < Math.max(0.25, (500 - elo) / 500)) {
-        return moves[Math.floor(Math.random() * moves.length)];
-      }
-
-      const depth = elo >= 2200 ? 3 : (elo >= 1000 ? 2 : 1);
-      const noiseRange = Math.max(0, Math.round((3000 - elo) * 0.14));
-      const maximizing = botColor === "w";
-      let bestMove = moves[0];
-      let bestScore = maximizing ? -Infinity : Infinity;
-
-      for (const m of moves) {
-        const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
-        const rawScore = minimax(next, depth - 1, -Infinity, Infinity, !maximizing);
-        const jitter = noiseRange > 0 ? (Math.random() * 2 - 1) * noiseRange : 0;
-        const score = rawScore + jitter;
-        if (maximizing ? score > bestScore : score < bestScore) {
-          bestScore = score;
-          bestMove = m;
+    function getHangingPenaltyOrBonus(board, color) {
+      const enemyColor = color === "w" ? "b" : "w";
+      let penalty = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          const val = PIECE_VALUES[p.toUpperCase()] || 0;
+          if (val <= 100) continue;
+          if (isSquareAttacked(board, r, c, enemyColor)) {
+            const defended = isSquareAttacked(board, r, c, color);
+            penalty += defended ? Math.round(val * 0.25) : Math.round(val * 0.85);
+          }
         }
       }
+      return penalty;
+    }
+
+    function pickBotMove(board, botColor, elo) {
+      const moves = getAllLegalMovesForColor(board, botColor, false, game.castling);
+      if (moves.length === 0) return null;
+
+      const captureMoves = moves.filter((m) => Boolean(board[m.tr][m.tc]));
+      if (captureMoves.length > 0 && elo >= 500) {
+        captureMoves.sort((a, b) => {
+          const exA = estimateExchangeDelta(board, a.fr, a.fc, a.tr, a.tc, botColor);
+          const exB = estimateExchangeDelta(board, b.fr, b.fc, b.tr, b.tc, botColor);
+          if (exB !== exA) return exB - exA;
+          const va = PIECE_VALUES[board[a.tr][a.tc].toUpperCase()] || 0;
+          const vb = PIECE_VALUES[board[b.tr][b.tc].toUpperCase()] || 0;
+          return vb - va;
+        });
+        const bestCap = captureMoves[0];
+        const bestExch = estimateExchangeDelta(board, bestCap.fr, bestCap.fc, bestCap.tr, bestCap.tc, botColor);
+        if (bestExch >= 0 || (elo >= 2200 && bestExch > -80)) {
+          return bestCap;
+        }
+      }
+
+      const plyCount = Math.max(0, (game.moveSnapshots ? game.moveSnapshots.length : 1) - 1);
+      if (elo >= 1100 && plyCount < 6) {
+        const lines = OPENING_BOOK[botColor] || [];
+        const lineIdx = Math.floor(plyCount / 2);
+        const seed = (game.botBookSeed || 0) % Math.max(1, lines.length);
+        const plan = lines[seed] && lines[seed][lineIdx];
+        if (plan) {
+          const [fr, fc, tr, tc] = plan;
+          const matched = moves.find((m) => m.fr === fr && m.fc === fc && m.tr === tr && m.tc === tc);
+          if (matched && estimateExchangeDelta(board, fr, fc, tr, tc, botColor) >= 0) {
+            return matched;
+          }
+        }
+      }
+
+      if (elo <= 400) {
+        const blunderChance = Math.max(0.12, (450 - elo) / 500);
+        if (Math.random() < blunderChance) {
+          return moves[Math.floor(Math.random() * moves.length)];
+        }
+      }
+
+      const maxDepth = elo >= 2500 ? 5 : (elo >= 1700 ? 4 : (elo >= 900 ? 3 : 2));
+      const qDepth = elo >= 1800 ? 4 : (elo >= 1000 ? 2 : 0);
+      const noiseRange = elo >= 2600 ? 0 : Math.max(0, Math.round((2600 - elo) * 0.03));
+      const timeBudgetMs = elo >= 2500 ? 1600 : (elo >= 1700 ? 900 : 350);
+      const deadline = performance.now() + timeBudgetMs;
+
+      const maximizing = botColor === "w";
+      const enemyColor = botColor === "w" ? "b" : "w";
+      let bestMove = moves[0];
+
+      for (let d = 1; d <= maxDepth; d++) {
+        let currentBest = moves[0];
+        let bestScore = maximizing ? -Infinity : Infinity;
+        for (const m of moves) {
+          const next = applyMoveRaw(board, m.fr, m.fc, m.tr, m.tc);
+          let rawScore = minimax(next, d - 1, -Infinity, Infinity, !maximizing, qDepth, deadline);
+
+          const exch = estimateExchangeDelta(board, m.fr, m.fc, m.tr, m.tc, botColor);
+          const givesCheck = isInCheck(next, enemyColor);
+          const isCastle = (board[m.fr][m.fc] === "K" || board[m.fr][m.fc] === "k") && Math.abs(m.tc - m.fc) === 2;
+          const tacticalAdj =
+            exch * (elo >= 1500 ? 2.2 : 1.2) +
+            (givesCheck ? (elo >= 1500 ? 65 : 30) : 0) +
+            (isCastle ? 45 : 0) -
+            (elo >= 1200 ? getHangingPenaltyOrBonus(next, botColor) * 0.7 : 0);
+
+          rawScore += maximizing ? tacticalAdj : -tacticalAdj;
+
+          const jitter = noiseRange > 0 ? (Math.random() * 2 - 1) * noiseRange : 0;
+          const score = rawScore + jitter;
+          if (maximizing ? score > bestScore : score < bestScore) {
+            bestScore = score;
+            currentBest = m;
+          }
+          if (d > 1 && performance.now() > deadline) break;
+        }
+        bestMove = currentBest;
+        if (performance.now() > deadline) break;
+      }
+
       return bestMove;
     }
 
@@ -2031,10 +2284,13 @@
         game.botThinking = false;
         if (!move) return;
         executeMove(move.fr, move.fc, move.tr, move.tc);
-      }, 360);
+      }, 180);
     }
 
     function executeMove(sr, sc, r, c) {
+      const movingPiece = game.board[sr][sc];
+      const isCastle = (movingPiece === "K" || movingPiece === "k") && sc === 4 && Math.abs(c - sc) === 2;
+      game.castling = updateCastlingRights(game.castling, game.board, sr, sc, r, c);
       game.board = applyMoveRaw(game.board, sr, sc, r, c);
       game.lastMove = { fr: sr, fc: sc, tr: r, tc: c };
       game.turn = game.turn === "w" ? "b" : "w";
@@ -2042,7 +2298,11 @@
       game.legalMoves = [];
       game.moveSnapshots.push(cloneBoard(game.board));
 
-      const opponentHasMove = hasAnyLegalMove(game.board, game.turn);
+      if (isCastle) {
+        showToast(c === 6 ? "Đã nhập thành gần!" : "Đã nhập thành xa!");
+      }
+
+      const opponentHasMove = hasAnyLegalMove(game.board, game.turn, game.castling);
       if (!opponentHasMove) {
         if (isInCheck(game.board, game.turn)) {
           const winner = game.turn === "w" ? "Đen" : "Trắng";
@@ -2055,9 +2315,10 @@
 
       if (game.mode === "online" && game.roomId) {
         const rooms = loadRooms();
-        const room = rooms.find((rm) => rm.id === game.roomId);
+        const room = rooms.find((rm) => String(rm.id).trim().toLowerCase() === String(game.roomId).trim().toLowerCase());
         if (room) {
           room.board = cloneBoard(game.board);
+          room.castling = cloneCastling(game.castling);
           room.turn = game.turn;
           room.lastMove = game.lastMove;
           room.over = game.over;
@@ -2203,6 +2464,10 @@
         return;
       }
 
+      if (!game.castling) {
+        game.castling = defaultCastlingRights();
+      }
+
       const clickedPiece = game.board[r][c];
       if (game.selected) {
         const [sr, sc] = game.selected;
@@ -2215,7 +2480,13 @@
 
       if (clickedPiece && pieceColor(clickedPiece) === game.turn) {
         game.selected = [r, c];
-        game.legalMoves = getLegalMoves(game.board, r, c);
+        game.legalMoves = getLegalMoves(game.board, r, c, game.castling);
+        if ((clickedPiece === "K" || clickedPiece === "k") && c === 4) {
+          const castleTargets = game.legalMoves.filter(([mr, mc]) => mr === r && (mc === 6 || mc === 2));
+          if (castleTargets.length > 0) {
+            showToast("Có thể bấm vào ô nhập thành (g/c) để nhập thành Vua & Xe!");
+          }
+        }
       } else {
         game.selected = null;
         game.legalMoves = [];
@@ -2223,9 +2494,7 @@
       renderBoard();
     }
 
-    // =========================================================================
-    // 6. HIỂN THỊ HUD, ĐIỂM DANH, NHIỆM VỤ, SHOP, LỊCH SỬ
-    // =========================================================================
+    // Render HUD, Điểm danh 7 ngày, Nhiệm vụ, Cửa hàng và Replay
     function renderHUD() {
       const acc = getActiveAccount();
       if (!acc) return;
@@ -2261,7 +2530,8 @@
 
       const btn = document.getElementById("claimCheckinBtn");
       btn.disabled = claimedToday;
-      btn.textContent = claimedToday ? "Đã điểm danh hôm nay" : "Điểm danh nhận quà hôm nay";
+      const span = btn.querySelector("span");
+      if (span) span.textContent = claimedToday ? "Đã điểm danh hôm nay" : "Nhận quà hôm nay";
     }
 
     function renderQuests() {
@@ -2499,9 +2769,6 @@
       }
     }
 
-    // =========================================================================
-    // 7. ĐĂNG NHẬP / ĐĂNG KÝ & KHO TÀI KHOẢN
-    // =========================================================================
     function renderAuthVault() {
       const list = document.getElementById("vaultList");
       if (!store.accounts || store.accounts.length === 0) {
@@ -2538,7 +2805,7 @@
       }
     }
 
-    // Event Listeners
+    // Đăng ký sự kiện giao diện
     document.getElementById("tabLoginBtn").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("tabRegisterBtn").addEventListener("click", () => setAuthMode("register"));
     document.getElementById("togglePwdBtn").addEventListener("click", () => {
@@ -2592,7 +2859,7 @@
     document.getElementById("langEnBtn").addEventListener("click", () => {
       store.lang = "en";
       saveStore();
-      showToast("Language: English (UI labels remain bilingual)");
+      showToast("Language: English");
     });
 
     document.getElementById("openCheckinBtn").addEventListener("click", () => switchPanel("panelCheckin"));
@@ -2622,7 +2889,7 @@
     document.getElementById("refreshRoomsBtn").addEventListener("click", renderRooms);
     document.getElementById("joinByCodeBtn").addEventListener("click", () => {
       const codeInput = document.getElementById("joinRoomCodeInput");
-      const code = codeInput.value.replace(/[^0-9]/g, "").trim();
+      const code = String(codeInput.value || "").replace(/[^0-9a-zA-Z]/g, "").trim();
       if (!code) {
         showToast("Vui lòng nhập mã phòng!");
         codeInput.focus();
