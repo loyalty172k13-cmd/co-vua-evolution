@@ -1805,7 +1805,10 @@
     };
 
     // Quản lý phòng Online qua localStorage + BroadcastChannel + Đồng bộ máy chủ chia sẻ theo mã phòng (khác máy)
-    const ONLINE_RELAY_BASE = "https://kvdb.net/ChessOnlineStudioRoom_v1_";
+    const ONLINE_RELAY_ENDPOINTS = [
+      "https://kvdb.net/ChessOnlineStudioRoom_v1_",
+      "https://api.keyvalue.xyz/ChessOnlineStudioRoom_v1_"
+    ];
     let onlinePollTimer = null;
 
     function setOnlineSyncLabel(text) {
@@ -1834,38 +1837,50 @@
 
     async function pushRoomToCloud(room) {
       if (!room || !room.id) return false;
-      try {
-        const res = await fetch(`${ONLINE_RELAY_BASE}${encodeURIComponent(String(room.id))}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Object.assign({}, room, { updatedAt: Date.now() }))
-        });
-        if (res.ok) {
-          setOnlineSyncLabel(`Đã đồng bộ phòng #${room.id} (hỗ trợ 2 máy)`);
-          return true;
-        }
-      } catch (_e) {}
-      setOnlineSyncLabel(`Phòng #${room.id} đang chạy chế độ cục bộ / dự phòng`);
+      const payload = JSON.stringify(Object.assign({}, room, { updatedAt: Date.now() }));
+      let syncedAny = false;
+      for (const base of ONLINE_RELAY_ENDPOINTS) {
+        try {
+          const res = await fetch(`${base}${encodeURIComponent(String(room.id))}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: payload
+          });
+          if (res.ok) {
+            syncedAny = true;
+          }
+        } catch (_e) {}
+      }
+      if (syncedAny) {
+        setOnlineSyncLabel(`Đã đồng bộ phòng #${room.id} (hỗ trợ 2 máy)`);
+        return true;
+      }
+      setOnlineSyncLabel(`Phòng #${room.id}: máy chủ chia sẻ bị chặn/ngoại tuyến, đang dùng bộ nhớ cục bộ`);
       return false;
     }
 
     async function pullRoomFromCloud(roomId) {
       const cleanId = String(roomId || "").trim();
       if (!cleanId) return null;
-      try {
-        const res = await fetch(`${ONLINE_RELAY_BASE}${encodeURIComponent(cleanId)}?_=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data && data.id && Array.isArray(data.board)) {
-          const rooms = loadRooms();
-          const merged = mergeRoomsList(rooms, [data]);
-          saveRooms(merged, false);
-          return data;
-        }
-      } catch (_e) {}
+      for (const base of ONLINE_RELAY_ENDPOINTS) {
+        try {
+          const res = await fetch(`${base}${encodeURIComponent(cleanId)}?_=${Date.now()}`, {
+            method: "GET",
+            cache: "no-store"
+          });
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (!text) continue;
+          const data = JSON.parse(text);
+          if (data && data.id && Array.isArray(data.board)) {
+            const rooms = loadRooms();
+            const merged = mergeRoomsList(rooms, [data]);
+            saveRooms(merged, false);
+            setOnlineSyncLabel(`Đã tìm thấy phòng #${cleanId} từ máy chủ`);
+            return data;
+          }
+        } catch (_e) {}
+      }
       return null;
     }
 
