@@ -1074,10 +1074,14 @@
           ${detail}
         `,
         N: `
-          <path d="M14 35.5c.8-4.5 3-8.5 2-12.5-.8-3.2 1.2-6 4-7.5l-1-3.5 5 2c5.5 0 9.5 4.2 9.5 10.5 0 5-2.5 8.5-5.5 11H14z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M21 20.5c-2.2 1.2-4 3-5.2 4.8" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-          <circle cx="24" cy="18.2" r="1.4" fill="${accent}"/>
+          <path d="M13 34.5c.4-3.8 1.9-7.4 2.8-10.6.7-2.5-.2-5.4 1.3-7.7.9-1.4 2.4-2.3 3.7-3.1l-.9-3.6c1.5.5 3.1 1.4 4.2 2.5 4.8.2 8.7 4.1 8.7 9.9 0 4.6-2.1 8.6-5.2 12.6H13z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M18.2 16.5c-1.8 1.5-2.8 3.6-3.1 5.9" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+          <path d="M27.8 13.8c1.9 2.4 2.7 5.6 2.2 9.4-.4 3.2-1.8 6.4-3.7 9.8" stroke="${accent}" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <circle cx="23.6" cy="16.4" r="1.35" fill="${stroke}"/>
+          <circle cx="23.9" cy="16.0" r="0.55" fill="${fill}"/>
+          <path d="M15.6 22.8c1.4-.4 2.7-.2 3.8.5" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round" fill="none"/>
           <rect x="11" y="34" width="23" height="4.8" rx="2.4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <path d="M14.5 36.4h16" stroke="${accent}" stroke-width="1.2" stroke-linecap="round"/>
           ${detail}
         `,
         B: `
@@ -1110,10 +1114,11 @@
       return `<svg class="piece-svg" viewBox="0 0 45 45" aria-hidden="true">${shapes[type] || ""}</svg>`;
     }
 
-    // Hệ thống lưu trữ đa tầng tự động đồng bộ
+    // Hệ thống lưu trữ đa tầng tự động đồng bộ (localStorage + window.name + Cookie + IndexedDB + Hash + Top/Parent memory)
     const STORE_KEY = "chess_online_studio_store_v1";
     const VAULT_KEY = "chess_accounts_vault_v1";
     const MIRROR_KEY = "chess_accounts_vault_mirror_v1";
+    const COOKIE_KEY = "chess_studio_session_v1";
     const ROOMS_KEY = "chess_online_rooms_v1";
     const IDB_NAME = "ChessOnlineStudioDB";
     const IDB_STORE = "vault";
@@ -1200,8 +1205,12 @@
             const nextLen = (acc.history || []).length;
             const newer = nextLen >= prevLen ? acc : prev;
             const merged = Object.assign({}, prev, newer, {
+              password: acc.password || prev.password || "",
               coins: Math.max(prev.coins || 0, acc.coins || 0),
               gems: Math.max(prev.gems || 0, acc.gems || 0),
+              wins: Math.max(prev.wins || 0, acc.wins || 0),
+              losses: Math.max(prev.losses || 0, acc.losses || 0),
+              draws: Math.max(prev.draws || 0, acc.draws || 0),
               ownedBoardSkins: Array.from(new Set([...(prev.ownedBoardSkins || []), ...(acc.ownedBoardSkins || [])])),
               ownedPieceSkins: Array.from(new Set([...(prev.ownedPieceSkins || []), ...(acc.ownedPieceSkins || [])])),
               history: nextLen >= prevLen ? acc.history : prev.history
@@ -1213,9 +1222,85 @@
       return Array.from(map.values());
     }
 
+    function getHostMemoryContainer() {
+      const targets = [window];
+      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (_e) {}
+      try { if (window.top && window.top !== window && window.top !== window.parent) targets.push(window.top); } catch (_e) {}
+      return targets;
+    }
+
+    function writeVaultHash(accounts, activeUsername) {
+      try {
+        const compact = (accounts || []).map((a) => ({
+          username: a.username,
+          password: a.password,
+          coins: a.coins,
+          gems: a.gems,
+          wins: a.wins,
+          losses: a.losses,
+          draws: a.draws,
+          ownedBoardSkins: a.ownedBoardSkins,
+          activeBoardSkin: a.activeBoardSkin,
+          ownedPieceSkins: a.ownedPieceSkins,
+          activePieceSkin: a.activePieceSkin,
+          checkin: a.checkin
+        }));
+        const encoded = encodeURIComponent(JSON.stringify({ a: compact, u: activeUsername || null }));
+        if (encoded.length < 16000 && window.location) {
+          const nextHash = "#vault=" + encoded;
+          if (window.location.hash !== nextHash) {
+            try {
+              history.replaceState(null, "", nextHash);
+            } catch (_e) {
+              window.location.hash = nextHash;
+            }
+          }
+        }
+      } catch (_e) {}
+    }
+
+    function readVaultHash() {
+      try {
+        const h = (window.location && window.location.hash) || "";
+        const idx = h.indexOf("vault=");
+        if (idx === -1) return null;
+        const raw = decodeURIComponent(h.slice(idx + 6));
+        const parsed = JSON.parse(raw);
+        return {
+          accounts: Array.isArray(parsed && parsed.a) ? parsed.a : [],
+          activeUsername: (parsed && parsed.u) || null
+        };
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function writeSessionCookie(payloadObj) {
+      try {
+        const encoded = encodeURIComponent(JSON.stringify(payloadObj));
+        if (encoded.length < 3600) {
+          document.cookie = `${COOKIE_KEY}=${encoded}; max-age=2592000; path=/; SameSite=Lax`;
+        }
+      } catch (_e) {}
+    }
+
+    function readSessionCookie() {
+      try {
+        const parts = (document.cookie || "").split(";").map((s) => s.trim());
+        for (const part of parts) {
+          if (part.startsWith(COOKIE_KEY + "=")) {
+            const raw = decodeURIComponent(part.slice(COOKIE_KEY.length + 1));
+            return JSON.parse(raw);
+          }
+        }
+      } catch (_e) {}
+      return null;
+    }
+
     function openVaultIDB() {
       return new Promise((resolve) => {
         try {
+          if (!window.indexedDB) return resolve(null);
           const req = indexedDB.open(IDB_NAME, 1);
           req.onupgradeneeded = () => {
             const db = req.result;
@@ -1254,30 +1339,47 @@
     }
 
     function loadVaultAccounts() {
-      let fromLocal = [];
-      let fromMirror = [];
-      let fromWindow = [];
+      const sources = [];
+      for (const host of getHostMemoryContainer()) {
+        try {
+          if (Array.isArray(host.__chessVaultMemory)) sources.push(host.__chessVaultMemory);
+        } catch (_e) {}
+      }
       try {
         const raw = localStorage.getItem(VAULT_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(parsed)) fromLocal = parsed;
+        if (Array.isArray(parsed)) sources.push(parsed);
       } catch (_e) {}
       try {
         const raw = localStorage.getItem(MIRROR_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(parsed)) fromMirror = parsed;
+        if (Array.isArray(parsed)) sources.push(parsed);
       } catch (_e) {}
       try {
         if (window.name && window.name.startsWith("CHESS_VAULT:")) {
           const parsed = JSON.parse(window.name.slice("CHESS_VAULT:".length));
-          if (Array.isArray(parsed)) fromWindow = parsed;
+          if (Array.isArray(parsed)) sources.push(parsed);
         }
       } catch (_e) {}
-      return mergeAccounts(fromLocal, fromMirror, fromWindow);
+      try {
+        const cObj = readSessionCookie();
+        if (cObj && Array.isArray(cObj.accounts)) sources.push(cObj.accounts);
+      } catch (_e) {}
+      try {
+        const hObj = readVaultHash();
+        if (hObj && Array.isArray(hObj.accounts)) sources.push(hObj.accounts);
+      } catch (_e) {}
+
+      return mergeAccounts(...sources);
     }
 
     function saveVaultAccounts(accounts) {
       const clean = Array.isArray(accounts) ? accounts : [];
+      for (const host of getHostMemoryContainer()) {
+        try {
+          host.__chessVaultMemory = clean;
+        } catch (_e) {}
+      }
       try {
         const json = JSON.stringify(clean);
         localStorage.setItem(VAULT_KEY, json);
@@ -1285,29 +1387,68 @@
         try {
           window.name = "CHESS_VAULT:" + json;
         } catch (_e) {}
+        writeSessionCookie({
+          activeUsername: store ? store.activeUsername : null,
+          accounts: clean.map((a) => ({
+            username: a.username,
+            password: a.password,
+            coins: a.coins,
+            gems: a.gems,
+            wins: a.wins,
+            losses: a.losses,
+            draws: a.draws,
+            ownedBoardSkins: a.ownedBoardSkins,
+            activeBoardSkin: a.activeBoardSkin,
+            ownedPieceSkins: a.ownedPieceSkins,
+            activePieceSkin: a.activePieceSkin,
+            checkin: a.checkin
+          }))
+        });
+        writeVaultHash(clean, store ? store.activeUsername : null);
         saveVaultToIDB(clean);
       } catch (_e) {}
     }
 
     function loadStore() {
       const vault = loadVaultAccounts();
+      const cookieData = readSessionCookie();
+      const hashData = readVaultHash();
       try {
         const raw = localStorage.getItem(STORE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        const merged = mergeAccounts(vault, Array.isArray(parsed.accounts) ? parsed.accounts : []);
+        const merged = mergeAccounts(
+          vault,
+          Array.isArray(parsed.accounts) ? parsed.accounts : [],
+          cookieData && Array.isArray(cookieData.accounts) ? cookieData.accounts : [],
+          hashData && Array.isArray(hashData.accounts) ? hashData.accounts : []
+        );
+        const activeUser =
+          parsed.activeUsername ||
+          (cookieData && cookieData.activeUsername) ||
+          (hashData && hashData.activeUsername) ||
+          null;
         return {
           lang: parsed.lang === "en" ? "en" : "vi",
-          activeUsername: parsed.activeUsername || null,
+          activeUsername: activeUser,
           accounts: merged
         };
       } catch (_e) {
-        return { lang: "vi", activeUsername: null, accounts: vault };
+        return {
+          lang: "vi",
+          activeUsername: (cookieData && cookieData.activeUsername) || (hashData && hashData.activeUsername) || null,
+          accounts: vault
+        };
       }
     }
 
     let store = loadStore();
 
     function saveStore() {
+      for (const host of getHostMemoryContainer()) {
+        try {
+          host.__chessStoreMemory = store;
+        } catch (_e) {}
+      }
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(store));
       } catch (_e) {}
@@ -1331,8 +1472,12 @@
       if (e.key === VAULT_KEY || e.key === MIRROR_KEY || e.key === STORE_KEY) {
         const fresh = loadStore();
         store.accounts = mergeAccounts(store.accounts, fresh.accounts);
+        if (!store.activeUsername && fresh.activeUsername) {
+          store.activeUsername = fresh.activeUsername;
+        }
         renderAuthVault();
         renderHUD();
+        syncView();
       }
       if (e.key === ROOMS_KEY) {
         renderRooms();
@@ -1546,27 +1691,22 @@
         })
         .map(([tr, tc]) => [tr, tc]);
 
-      // Kiểm tra các nước nhập thành hợp lệ cho Vua (luôn dùng quyền nhập thành chuẩn)
       const rights = cloneCastling(castling || (game && game.castling));
       const enemy = color === "w" ? "b" : "w";
       if (p === "K" && r === 7 && c === 4 && rights.wK && !isInCheck(board, "w")) {
-        // Nhập thành gần Trắng: Vua từ e1(7,4) -> g1(7,6), Xe từ h1(7,7) -> f1(7,5)
         if (rights.wR7 && board[7][7] === "R" && board[7][5] === "" && board[7][6] === "" &&
             !isSquareAttacked(board, 7, 5, enemy) && !isSquareAttacked(board, 7, 6, enemy)) {
           if (!legal.some(([mr, mc]) => mr === 7 && mc === 6)) legal.push([7, 6]);
         }
-        // Nhập thành xa Trắng: Vua từ e1(7,4) -> c1(7,2), Xe từ a1(7,0) -> d1(7,3)
         if (rights.wR0 && board[7][0] === "R" && board[7][1] === "" && board[7][2] === "" && board[7][3] === "" &&
             !isSquareAttacked(board, 7, 3, enemy) && !isSquareAttacked(board, 7, 2, enemy)) {
           if (!legal.some(([mr, mc]) => mr === 7 && mc === 2)) legal.push([7, 2]);
         }
       } else if (p === "k" && r === 0 && c === 4 && rights.bK && !isInCheck(board, "b")) {
-        // Nhập thành gần Đen: Vua từ e8(0,4) -> g8(0,6), Xe từ h8(0,7) -> f8(0,5)
         if (rights.bR7 && board[0][7] === "r" && board[0][5] === "" && board[0][6] === "" &&
             !isSquareAttacked(board, 0, 5, enemy) && !isSquareAttacked(board, 0, 6, enemy)) {
           if (!legal.some(([mr, mc]) => mr === 0 && mc === 6)) legal.push([0, 6]);
         }
-        // Nhập thành xa Đen: Vua từ e8(0,4) -> c8(0,2), Xe từ a8(0,0) -> d8(0,3)
         if (rights.bR0 && board[0][0] === "r" && board[0][1] === "" && board[0][2] === "" && board[0][3] === "" &&
             !isSquareAttacked(board, 0, 3, enemy) && !isSquareAttacked(board, 0, 2, enemy)) {
           if (!legal.some(([mr, mc]) => mr === 0 && mc === 2)) legal.push([0, 2]);
@@ -2820,6 +2960,9 @@
       const username = document.getElementById("usernameInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       if (!username || !password) return;
+
+      const latest = loadStore();
+      store.accounts = mergeAccounts(store.accounts, latest.accounts);
 
       const existing = store.accounts.find((a) => a.username.toLowerCase() === username.toLowerCase());
       if (authMode === "register") {
